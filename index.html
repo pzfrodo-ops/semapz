@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>SEMA AI. Нейросети для учёта, документов, фото и сайтов</title>
-<meta name="description" content="Помогаю разобраться в нейросетях и сделать ваш продукт интереснее: учёт склада и зарплаты, таблицы и базы данных, фото, видео, сайты под ключ, реклама и 3D-модели. Конфиденциально, на связи 24/7.">
+<meta name="description" content="Помогаю разобраться в нейросетях и сделать ваш продукт интереснее: учёт склада и зарплаты, таблицы и базы данных, фото, видео, сайты под ключ, реклама и 3D-модели. Конфиденциально, без выходных.">
 <link rel="canonical" href="https://semapz.ru/">
 <link rel="icon" href="favicon.ico" sizes="any">
 <link rel="icon" type="image/png" sizes="32x32" href="img/favicon-32.png">
@@ -14,14 +14,14 @@
 <meta property="og:locale" content="ru_RU">
 <meta property="og:url" content="https://semapz.ru/">
 <meta property="og:title" content="semapz.ru">
-<meta property="og:description" content="SEMA AI">
+<meta property="og:description" content="Учёт без бумаги, документы, таблицы, сайты, реклама, фото и видео с помощью нейросетей. Бесплатный разбор задачи, ответ и цена в течение часа.">
 <meta property="og:image" content="https://semapz.ru/img/og-icon.png">
 <meta property="og:image:width" content="600">
 <meta property="og:image:height" content="600">
 <meta property="og:image:alt" content="SEMA AI">
 <meta name="twitter:card" content="summary">
 <meta name="twitter:title" content="semapz.ru">
-<meta name="twitter:description" content="SEMA AI">
+<meta name="twitter:description" content="Учёт без бумаги, документы, таблицы, сайты, реклама, фото и видео с помощью нейросетей. Бесплатный разбор задачи, ответ и цена в течение часа.">
 <link rel="preload" href="fonts/inter-cyrillic-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="fonts.css">
 <style>
@@ -256,7 +256,7 @@ h1,h2,.ticks b,.final h2{font-family:var(--display);font-weight:700;letter-spaci
 
 /* mock: video screen */
 .m-screen{width:88%;border-radius:14px;padding:8px;background:#1c1c1e;box-shadow:0 0 0 1px rgba(255,255,255,.12),0 30px 70px -20px rgba(242,196,109,.4)}
-.m-screen video{width:100%;aspect-ratio:16/9;border-radius:9px;background:#000}
+.m-screen{display:block;position:relative}.m-screen img{display:block;width:100%;aspect-ratio:16/9;object-fit:cover;border-radius:9px;background:#000}.m-play{position:absolute;left:50%;top:50%;width:54px;height:54px;margin:-27px 0 0 -27px;border-radius:50%;background:rgba(255,255,255,.9);box-shadow:0 10px 30px rgba(0,0,0,.4)}.m-play::after{content:"";position:absolute;left:21px;top:16px;border-style:solid;border-width:11px 0 11px 17px;border-color:transparent transparent transparent #1d1d1f}
 
 /* mock: documents */
 .m-docs{position:relative;width:250px;height:250px}
@@ -365,7 +365,7 @@ h1,h2,.ticks b,.final h2{font-family:var(--display);font-weight:700;letter-spaci
 .flow li::before{content:counter(f);display:grid;place-items:center;width:36px;height:36px;border-radius:50%;background:#1d1d1f;color:#fff;font-family:var(--display);font-weight:700;font-size:15px;margin-bottom:14px}
 .flow b{display:block;font-size:22px;letter-spacing:-.02em}
 .flow span{display:block;color:#48484a;font-size:16px;margin-top:6px;line-height:1.45}
-.flow mark{display:inline-block;background:#1d1d1f;color:#fff;font-weight:700;border-radius:8px;padding:3px 10px;margin:2px 0 6px}
+.flow .tag{display:inline-block;background:#1d1d1f;color:#fff;font-weight:700;border-radius:8px;padding:3px 10px;margin:2px 0 6px}
 
 /* order + privacy */
 .order{padding:150px 0}
@@ -632,6 +632,13 @@ h1,h2,.ticks b,.final h2{font-weight:600;letter-spacing:-.025em}
 .yaf-alt{margin:10px 12px 0;font-size:14px;color:#6e6e73}
 .yaf-alt a{color:#1E3A8A;font-weight:700;text-decoration:underline;text-underline-offset:3px}
 .mini .prod.wide{grid-column:1/-1}
+/* v14: 4 направления */
+.prod:not(.w2) .m-xl{grid-template-columns:1fr}.prod:not(.w2) .m-chart{display:none}.prod:not(.w2) .m-grid div span{white-space:nowrap}
+.bento.pair{grid-template-columns:minmax(0,1fr) minmax(0,2fr)}
+.bento.pair>.mini{margin-top:0;grid-template-columns:1fr 1fr;grid-auto-rows:1fr}
+.bento>.mini.stack{margin-top:0;grid-template-columns:1fr;grid-auto-rows:1fr}
+@media (max-width:1100px){.bento.pair{grid-template-columns:1fr}.bento>.mini.stack{grid-column:1/-1;grid-template-columns:1fr 1fr}}
+@media (max-width:640px){.bento.pair>.mini,.bento>.mini.stack{grid-template-columns:1fr}}
 @media (min-width:861px){.order-grid .side{position:sticky;top:92px}}
 @media (max-width:640px){.form.yaf{padding:22px 6px 14px}.form.yaf h3,.form.yaf .hint{padding:0 14px}}
 /* v16: северное сияние в шапке, плавные волны за курсором */
@@ -653,7 +660,7 @@ h1,h2,.ticks b,.final h2{font-weight:600;letter-spacing:-.025em}
 .flow{border:1.5px solid transparent;background:linear-gradient(var(--card),var(--card)) padding-box,var(--frame) border-box}
 .flow li::before{background:#1E3A8A;box-shadow:0 0 0 3px rgba(233,179,85,.35)}
 .flow li+li{border-color:rgba(30,58,138,.14)}
-.flow mark{background:#1E3A8A}
+.flow .tag{background:#1E3A8A}
 @media (max-width:1060px){.flow li:nth-child(n+3){border-top-color:rgba(30,58,138,.14)}}
 @media (max-width:680px){.flow li+li{border-top-color:rgba(30,58,138,.14)}}
 /* reel frame */
@@ -716,59 +723,6 @@ html.dlg-lock{overflow:hidden}
 </head>
 <body>
 
-<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
-  <linearGradient id="glx" x1="0" x2="1"><stop offset="0" stop-color="#F2C46D"/><stop offset=".5" stop-color="#7E97D6"/><stop offset="1" stop-color="#FFE7B0"/></linearGradient>
-  <symbol id="lgo" viewBox="0 0 40 40"><circle cx="20" cy="20" r="17" fill="none" stroke="url(#glx)" stroke-width="3.5"/><path d="M13 27V13l14 14V13" fill="none" stroke="#fff" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/></symbol>
-  <linearGradient id="cbf" x1="0" x2="1"><stop offset="0" stop-color="#050916"/><stop offset=".07" stop-color="#17255a"/><stop offset=".2" stop-color="#34489a"/><stop offset=".33" stop-color="#1b2a66"/><stop offset=".78" stop-color="#0f1838"/><stop offset="1" stop-color="#1c2a5e"/></linearGradient>
-  <linearGradient id="cbs" x1="0" x2="1" y1="0" y2=".2"><stop offset="0" stop-color="#16171a"/><stop offset=".5" stop-color="#0e0f11"/><stop offset="1" stop-color="#060607"/></linearGradient>
-  <linearGradient id="cbv" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".12"/><stop offset=".22" stop-color="#fff" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity=".4"/></linearGradient>
-  <linearGradient id="labsh" x1="0" x2="1"><stop offset="0" stop-color="#000" stop-opacity=".22"/><stop offset=".12" stop-color="#000" stop-opacity="0"/><stop offset=".7" stop-color="#fff" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity=".18"/></linearGradient>
-  <linearGradient id="capg" x1="0" x2="1"><stop offset="0" stop-color="#7a5110"/><stop offset=".28" stop-color="#E9B355"/><stop offset=".48" stop-color="#FBE3A8"/><stop offset=".72" stop-color="#D9A040"/><stop offset="1" stop-color="#5e3e0c"/></linearGradient>
-  <linearGradient id="oil" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffcf5a" stop-opacity=".8"/><stop offset="1" stop-color="#c47a12" stop-opacity=".9"/></linearGradient>
-  <filter id="soft" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="1.6"/></filter>
-  <filter id="shd" x="-50%" y="-200%" width="200%" height="500%"><feGaussianBlur stdDeviation="5"/></filter>
-  <symbol id="nk" viewBox="0 0 40 40">
-    <circle cx="20" cy="21" r="15.5" fill="none" stroke="#E9B355" stroke-width="3.2"/>
-    <path d="M20 1.5l4.2 7h-8.4z" fill="#E9B355"/>
-    <path d="M35.5 21h-3M20 36.5v-3M4.5 21h3" stroke="#E9B355" stroke-width="2.4" stroke-linecap="round"/>
-    <path d="M14.5 27.5v-13l11 13v-13" fill="none" stroke="currentColor" stroke-width="3.3" stroke-linecap="round" stroke-linejoin="round"/>
-  </symbol>
-  <symbol id="can" viewBox="0 0 240 336">
-    <ellipse cx="120" cy="324" rx="92" ry="8" fill="#000" opacity=".45" filter="url(#shd)"/>
-    <g transform="translate(20,0)">
-    <!-- front face: body with the handle slot in the upper back corner -->
-    <path fill-rule="evenodd" fill="url(#cbf)" d="M24 304 L24 98 C24 86 30 80 40 78 L50 78 L50 56 L86 56 L86 72 C104 68 132 58 152 52 C164 48 174 49 176 58 L176 304 C176 312 170 318 162 318 L38 318 C30 318 24 312 24 304 Z M112 84 C112 80 115 78 119 77 L160 67 C165 66 168 69 168 73 L168 82 C168 86 165 88 161 89 L120 99 C115 100 112 98 112 94 Z"/>
-    <path fill-rule="evenodd" fill="url(#cbv)" d="M24 304 L24 98 C24 86 30 80 40 78 L50 78 L50 56 L86 56 L86 72 C104 68 132 58 152 52 C164 48 174 49 176 58 L176 304 C176 312 170 318 162 318 L38 318 C30 318 24 312 24 304 Z M112 84 C112 80 115 78 119 77 L160 67 C165 66 168 69 168 73 L168 82 C168 86 165 88 161 89 L120 99 C115 100 112 98 112 94 Z"/>
-    <path d="M113 93 L113 85 C113 81 116 79 120 78 L160 68" fill="none" stroke="#000" stroke-opacity=".7" stroke-width="3"/>
-    <path d="M118 98 L161 88 C165 87 167 85 167 82" fill="none" stroke="#fff" stroke-opacity=".18" stroke-width="1.5"/>
-    <path d="M90 70 C108 65 134 56 152 51 C162 48 170 49 173 54" fill="none" stroke="#fff" stroke-opacity=".32" stroke-width="2.5" stroke-linecap="round" filter="url(#soft)"/>
-    <path d="M175.5 60 L175.5 304" stroke="#fff" stroke-opacity=".2" stroke-width="1.6"/>
-    <path d="M30 100 C30 90 34 85 42 84" fill="none" stroke="#fff" stroke-opacity=".25" stroke-width="2" filter="url(#soft)"/>
-    <!-- cap on a short neck at the front -->
-    <rect x="46" y="27" width="44" height="31" rx="4" fill="url(#capg)"/>
-    <ellipse cx="68" cy="27.5" rx="22" ry="5" fill="#FBE3A8"/>
-    <ellipse cx="68" cy="27.5" rx="15" ry="3" fill="#E9B355"/>
-    <g stroke="#000" stroke-opacity=".22" stroke-width="1.3"><path d="M52 32v24M57.5 33v24M63 33v24M68.5 33v24M74 33v24M79.5 33v24M85 32v24"/></g>
-    <rect x="44" y="54" width="48" height="5" rx="2" fill="#111214"/>
-    <!-- label -->
-    <rect x="38" y="112" width="126" height="182" rx="8" fill="#fff"/>
-    <svg x="44" y="118" width="22" height="22" viewBox="0 0 40 40" color="#17181b"><use href="#nk"/></svg>
-    <text x="70" y="127" font-family="Inter Tight,Inter,Arial,sans-serif" font-size="9.6" font-weight="800" fill="#17181b" letter-spacing=".4">СЕВЕРНЫЙ</text>
-    <text x="70" y="138" font-family="Inter Tight,Inter,Arial,sans-serif" font-size="9.6" font-weight="800" fill="#17181b" letter-spacing=".4">КЛЮЧ</text>
-    <text x="101" y="190" text-anchor="middle" font-family="Inter Tight,Inter,Arial,sans-serif" font-size="33" font-weight="900" fill="#17181b" letter-spacing="-1">5W-30</text>
-    <rect x="38" y="204" width="126" height="28" fill="#1E3A8A"/>
-    <text x="101" y="223" text-anchor="middle" font-family="Inter Tight,Inter,Arial,sans-serif" font-size="11.5" font-weight="800" fill="#F8DA96" letter-spacing="2.2">СИНТЕТИКА</text>
-    <text x="101" y="252" text-anchor="middle" font-family="Inter,Arial,sans-serif" font-size="9.6" font-weight="600" fill="#5a5a60">Моторное масло</text>
-    <text x="101" y="264" text-anchor="middle" font-family="Inter,Arial,sans-serif" font-size="8" font-weight="600" fill="#8e8e93">API SP · ACEA C3</text>
-    <text x="101" y="283" text-anchor="middle" font-family="Inter Tight,Inter,Arial,sans-serif" font-size="15" font-weight="900" fill="#17181b">4 л</text>
-    <rect x="38" y="112" width="126" height="182" rx="8" fill="url(#labsh)"/>
-    <rect x="31" y="92" width="6" height="214" rx="3" fill="#fff" opacity=".2" filter="url(#soft)"/>
-    <path d="M30 306 H172" stroke="#fff" stroke-opacity=".07" stroke-width="1.5"/>
-    <rect x="29" y="122" width="7" height="176" rx="3.5" fill="#fff" fill-opacity=".07" stroke="#fff" stroke-opacity=".14"/>
-    <rect x="30" y="168" width="5" height="129" rx="2.5" fill="url(#oil)"/>
-    </g>
-  </symbol>
-</defs></svg>
 
 <header class="nav">
   <canvas class="aurora" aria-hidden="true"></canvas>
@@ -800,7 +754,7 @@ html.dlg-lock{overflow:hidden}
       <div class="ticks">
         <div><b>Ответ за 1 час</b><span>Оценю задачу и сразу назову цену и срок работы. Срочно тоже можно</span></div>
         <div><b>Официально</b><span>Работаю как самозанятый, по договору. Подпишу договор о неразглашении</span></div>
-        <div><b>24/7</b><span>Отвечаю на почте и на Авито даже ночью, если не сплю</span></div>
+        <div><b>Без выходных</b><span>Отвечаю на почте, на Авито и в Telegram каждый день, вечером тоже</span></div>
       </div>
     </div>
   </section>
@@ -884,7 +838,7 @@ html.dlg-lock{overflow:hidden}
       </div>
 
       <div class="grp">
-        <div class="grp-h"><h3>Для бизнеса</h3></div>
+        <div class="grp-h"><h3>1. Учёт без бумаги</h3><p>Склад, зарплата, заказы и таблицы в телефоне вместо тетради</p></div>
         <div class="bento">
         <article data-k="uchet" class="prod w2 rv">
           <div class="vis dk">
@@ -903,22 +857,7 @@ html.dlg-lock{overflow:hidden}
             <div class="buy"><b>от 3 000 ₽<small>за один участок учёта</small></b><button class="order-btn" data-svc="Учёт без бумаги">Заказать</button></div>
           </div>
         </article>
-        <article data-k="docs text" class="prod rv">
-          <div class="vis lt">
-            <div class="m-docs" aria-hidden="true">
-              <div class="m-a4 back"><i class="h"></i><i></i><i></i><i class="s"></i><i></i><i></i></div>
-              <div class="m-a4 front"><i class="h"></i><i></i><i class="hl"></i><i></i><i class="s"></i><i></i><i class="hl"></i><i></i><i class="s"></i></div>
-              <span class="m-lock"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.5"><rect x="4" y="10" width="16" height="11" rx="2"/><path d="M8 10V7a4 4 0 018 0v3"/></svg>конфиденциально</span>
-            </div>
-          </div>
-          <div class="info">
-            <h3>Документы и отчёты</h3>
-            <p>Корректура, оформление по ГОСТ, презентации из вашего текста.</p>
-            <p class="term">Срок от 2 часов</p>
-            <div class="buy"><b>от 500 ₽<small>за документ до 10 страниц</small></b><button class="order-btn" data-svc="Документы и отчёты">Заказать</button></div>
-          </div>
-        </article>
-        <article data-k="uchet docs" class="prod w2 rv">
+        <article data-k="uchet docs" class="prod rv">
           <div class="vis lt">
             <div class="m-xl" aria-hidden="true">
               <div class="m-fx">fx <b>=СУММ(C2:C5)</b> → 312 540</div>
@@ -941,29 +880,62 @@ html.dlg-lock{overflow:hidden}
             <div class="buy"><b>от 700 ₽<small>за таблицу</small></b><button class="order-btn" data-svc="Таблицы и базы данных">Заказать</button></div>
           </div>
         </article>
-        <article data-k="site" class="prod rv">
-          <div class="vis cy">
-            <div class="m-browser" aria-hidden="true">
-              <div class="m-bar"><i></i><i></i><i></i><span>avto-severnaya.ru</span></div>
-              <div class="m-page">
-                <div class="m-hero"><em></em><b>Автосервис на Северной</b><span>Записаться онлайн</span></div>
-                <div class="m-row"><div>Замена масла<br>от 900 ₽</div><div>Шиномонтаж<br>от 1 200 ₽</div><div>Диагностика<br>от 1 500 ₽</div></div>
-              </div>
-            </div>
-            <span class="tag-ex">пример</span>
-          </div>
-          <div class="info">
-            <h3>Сайт-визитка</h3>
-            <p>Лендинг для мастера или сервиса с услугами, ценами и онлайн-записью.</p>
-            <p class="term">Срок 3–7 дней</p>
-            <div class="buy"><b>от 5 000 ₽<small>за одностраничный сайт</small></b><button class="order-btn" data-svc="Сайт-визитка">Заказать</button></div>
-          </div>
-        </article>
         </div>
       </div>
 
       <div class="grp">
-        <div class="grp-h"><h3>Реклама и соцсети</h3></div>
+        <div class="grp-h"><h3>2. Документы и тексты</h3><p>Отчёты по ГОСТ, письма, презентации, редактура и переводы</p></div>
+        <div class="bento pair">
+        <article data-k="docs text" class="prod rv">
+          <div class="vis lt">
+            <div class="m-docs" aria-hidden="true">
+              <div class="m-a4 back"><i class="h"></i><i></i><i></i><i class="s"></i><i></i><i></i></div>
+              <div class="m-a4 front"><i class="h"></i><i></i><i class="hl"></i><i></i><i class="s"></i><i></i><i class="hl"></i><i></i><i class="s"></i></div>
+              <span class="m-lock"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.5"><rect x="4" y="10" width="16" height="11" rx="2"/><path d="M8 10V7a4 4 0 018 0v3"/></svg>конфиденциально</span>
+            </div>
+          </div>
+          <div class="info">
+            <h3>Документы и отчёты</h3>
+            <p>Корректура, оформление по ГОСТ, презентации из вашего текста.</p>
+            <p class="term">Срок от 2 часов</p>
+            <div class="buy"><b>от 500 ₽<small>за документ до 10 страниц</small></b><button class="order-btn" data-svc="Документы и отчёты">Заказать</button></div>
+          </div>
+        </article>
+        <div class="mini">
+        <article data-k="docs" class="prod rv"><div class="ico" aria-hidden="true"><svg width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="12" rx="2"/><path d="M12 16v4M8 20h8M7 12l3-3 2 2 4-4"/></svg></div><div class="info">
+            <h3>Презентации</h3>
+            <p>Слайды по вашему тексту со структурой, дизайном и графиками.</p>
+            <p class="term">Срок 1–2 дня</p>
+            <div class="buy"><b>от 1 500 ₽<small>за 10 слайдов</small></b><button class="order-btn" data-svc="Презентации">Заказать</button></div>
+          </div>
+        </article>
+        <article data-k="docs text" class="prod rv"><div class="ico" aria-hidden="true"><svg width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M6 3h9l4 4v14H6z"/><path d="M15 3v4h4M9 11h7M9 14.5h7M9 18h4"/></svg></div><div class="info">
+            <h3>Официальные письма</h3>
+            <p>Перепишу ваш текст официально-деловым языком: обращения, заявления, жалобы и письма в госорганы.</p>
+            <p class="term">Срок от 1 дня</p>
+            <div class="buy"><b>от 500 ₽<small>за документ</small></b><button class="order-btn" data-svc="Официальные письма">Заказать</button></div>
+          </div>
+        </article>
+        <article data-k="text docs smm" class="prod rv"><div class="ico" aria-hidden="true"><svg width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20h4L19 9l-4-4L4 16z"/><path d="M13.5 6.5l4 4"/></svg></div><div class="info">
+            <h3>Тексты и редактура</h3>
+            <p>Корректура и редактура, тексты для объявлений, постов и сайтов.</p>
+            <p class="term">Срок от 1 дня</p>
+            <div class="buy"><b>от 500 ₽<small>за страницу текста</small></b><button class="order-btn" data-svc="Тексты и редактура">Заказать</button></div>
+          </div>
+        </article>
+        <article data-k="tr docs mp" class="prod rv"><div class="ico" aria-hidden="true">EN</div><div class="info">
+            <h3>Переводы</h3>
+            <p>С английского и на английский. Письма, инструкции, описания товаров.</p>
+            <p class="term">Срок от 1 дня</p>
+            <div class="buy"><b>от 300 ₽<small>за страницу, 1 800 знаков</small></b><button class="order-btn" data-svc="Переводы">Заказать</button></div>
+          </div>
+        </article>
+        </div>
+        </div>
+      </div>
+
+      <div class="grp">
+        <div class="grp-h"><h3>3. Реклама, соцсети и сайты</h3><p>Всё, чтобы вас находили и выбирали</p></div>
         <div class="bento">
         <article data-k="mp" class="prod w2 rv">
           <div class="vis dk" style="background:radial-gradient(120% 120% at 30% 0%,#1E3A8A 0%,#0f1733 45%,#0A0F1F 100%)">
@@ -986,29 +958,6 @@ html.dlg-lock{overflow:hidden}
             <div class="buy"><b>от 1 000 ₽<small>за макет или карточку</small></b><button class="order-btn" data-svc="Реклама и карточки товара">Заказать</button></div>
           </div>
         </article>
-        <article data-k="mp smm photo" class="prod rv">
-          <div class="vis lt">
-            <div class="m-photo" aria-hidden="true"><img src="img/photo-after.jpg" alt=""><img class="bf" src="img/photo-before.jpg" alt=""><div class="cg"></div><div class="line"></div><span class="m-badge">до и после</span></div>
-            <span class="tag-ex">пример</span>
-          </div>
-          <div class="info">
-            <h3>Обработка фото</h3>
-            <p>Свет и цвет, удаление шума, ретушь, ровный кадр, белый фон для товара.</p>
-            <p class="term">Делаю в тот же день</p>
-            <div class="buy"><b>от 100 ₽<small>за фото</small></b><button class="order-btn" data-svc="Обработка фото">Заказать</button></div>
-          </div>
-        </article>
-        <article data-k="smm mp video clips" class="prod rv">
-          <div class="vis dk">
-            <div class="m-screen"><video src="img/reel.mp4" poster="img/reel-poster.jpg" muted loop playsinline preload="metadata" aria-label="Пример монтажа"></video></div>
-          </div>
-          <div class="info">
-            <h3>Монтаж видео</h3>
-            <p>Ролики для Reels, Shorts и рекламы. Титры, субтитры, музыка.</p>
-            <p class="term">Срок 1–3 дня</p>
-            <div class="buy"><b>от 800 ₽<small>за ролик до 1 минуты</small></b><button class="order-btn" data-svc="Монтаж видео">Заказать</button></div>
-          </div>
-        </article>
         <article data-k="smm text" class="prod rv">
           <div class="vis lt" style="display:flex;justify-content:center;align-items:flex-start;gap:0">
             <div class="m-phone" aria-hidden="true"><div class="m-feed">
@@ -1023,6 +972,24 @@ html.dlg-lock{overflow:hidden}
             <p>Тексты и картинки в одном стиле для VK и Telegram, контент-план на месяц.</p>
             <p class="term">10 постов за 2–3 дня</p>
             <div class="buy"><b>от 300 ₽<small>за пост</small></b><button class="order-btn" data-svc="Посты для соцсетей">Заказать</button></div>
+          </div>
+        </article>
+        <article data-k="site" class="prod w2 rv">
+          <div class="vis cy">
+            <div class="m-browser" aria-hidden="true">
+              <div class="m-bar"><i></i><i></i><i></i><span>avto-severnaya.ru</span></div>
+              <div class="m-page">
+                <div class="m-hero"><em></em><b>Автосервис на Северной</b><span>Записаться онлайн</span></div>
+                <div class="m-row"><div>Замена масла<br>от 900 ₽</div><div>Шиномонтаж<br>от 1 200 ₽</div><div>Диагностика<br>от 1 500 ₽</div></div>
+              </div>
+            </div>
+            <span class="tag-ex">пример</span>
+          </div>
+          <div class="info">
+            <h3>Сайт-визитка</h3>
+            <p>Лендинг для мастера или сервиса с услугами, ценами и онлайн-записью.</p>
+            <p class="term">Срок 3–7 дней</p>
+            <div class="buy"><b>от 5 000 ₽<small>за одностраничный сайт</small></b><button class="order-btn" data-svc="Сайт-визитка">Заказать</button></div>
           </div>
         </article>
         <article data-k="site smm" class="prod rv">
@@ -1044,41 +1011,37 @@ html.dlg-lock{overflow:hidden}
       </div>
 
       <div class="grp">
-        <div class="grp-h"><h3>Ещё под заказ</h3></div>
-        <div class="mini">
-        <article data-k="docs" class="prod rv"><div class="ico" aria-hidden="true"><svg width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="12" rx="2"/><path d="M12 16v4M8 20h8M7 12l3-3 2 2 4-4"/></svg></div><div class="info">
-            <h3>Презентации</h3>
-            <p>Слайды по вашему тексту со структурой, дизайном и графиками.</p>
-            <p class="term">Срок 1–2 дня</p>
-            <div class="buy"><b>от 1 500 ₽<small>за 10 слайдов</small></b><button class="order-btn" data-svc="Презентации">Заказать</button></div>
+        <div class="grp-h"><h3>4. Фото, видео и 3D</h3><p>Обработка, монтаж, клипы и модели</p></div>
+        <div class="bento">
+        <article data-k="mp smm photo" class="prod rv">
+          <div class="vis lt">
+            <div class="m-photo" aria-hidden="true"><img src="img/photo-after.jpg" alt=""><img class="bf" src="img/photo-before.jpg" alt=""><div class="cg"></div><div class="line"></div><span class="m-badge">до и после</span></div>
+            <span class="tag-ex">пример</span>
+          </div>
+          <div class="info">
+            <h3>Обработка фото</h3>
+            <p>Свет и цвет, удаление шума, ретушь, ровный кадр, белый фон для товара.</p>
+            <p class="term">Делаю в тот же день</p>
+            <div class="buy"><b>от 100 ₽<small>за фото</small></b><button class="order-btn" data-svc="Обработка фото">Заказать</button></div>
           </div>
         </article>
-        <article data-k="text docs smm" class="prod rv"><div class="ico" aria-hidden="true"><svg width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20h4L19 9l-4-4L4 16z"/><path d="M13.5 6.5l4 4"/></svg></div><div class="info">
-            <h3>Тексты и редактура</h3>
-            <p>Корректура и редактура, тексты для объявлений, постов и сайтов.</p>
-            <p class="term">Срок от 1 дня</p>
-            <div class="buy"><b>от 500 ₽<small>за страницу текста</small></b><button class="order-btn" data-svc="Тексты и редактура">Заказать</button></div>
+        <article data-k="smm mp video clips" class="prod rv">
+          <div class="vis dk">
+            <a class="m-screen" href="#reel" aria-label="Смотреть ролик с примерами монтажа"><img src="img/reel-poster.jpg" alt="" loading="lazy" decoding="async"><span class="m-play" aria-hidden="true"></span></a>
+          </div>
+          <div class="info">
+            <h3>Монтаж видео</h3>
+            <p>Ролики для Reels, Shorts и рекламы. Титры, субтитры, музыка.</p>
+            <p class="term">Срок 1–3 дня</p>
+            <div class="buy"><b>от 800 ₽<small>за ролик до 1 минуты</small></b><button class="order-btn" data-svc="Монтаж видео">Заказать</button></div>
           </div>
         </article>
-        <article data-k="docs text" class="prod rv"><div class="ico" aria-hidden="true"><svg width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M6 3h9l4 4v14H6z"/><path d="M15 3v4h4M9 11h7M9 14.5h7M9 18h4"/></svg></div><div class="info">
-            <h3>Официальные письма</h3>
-            <p>Перепишу ваш текст официально-деловым языком: обращения, заявления, жалобы и письма в госорганы.</p>
-            <p class="term">Срок от 1 дня</p>
-            <div class="buy"><b>от 500 ₽<small>за документ</small></b><button class="order-btn" data-svc="Официальные письма">Заказать</button></div>
-          </div>
-        </article>
+        <div class="mini stack">
         <article data-k="clips video smm" class="prod rv"><div class="ico" aria-hidden="true"><svg width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M10 9.5v5l4.5-2.5z"/></svg></div><div class="info">
             <h3>Нарезка клипов</h3>
             <p>Короткие клипы из игр и стримов для Shorts, Reels и VK Клипов.</p>
             <p class="term">Срок 1–2 дня</p>
             <div class="buy"><b>от 2 500 ₽<small>за 5 коротких клипов</small></b><button class="order-btn" data-svc="Нарезка клипов">Заказать</button></div>
-          </div>
-        </article>
-        <article data-k="tr docs mp" class="prod rv"><div class="ico" aria-hidden="true">EN</div><div class="info">
-            <h3>Переводы</h3>
-            <p>С английского и на английский. Письма, инструкции, описания товаров.</p>
-            <p class="term">Срок от 1 дня</p>
-            <div class="buy"><b>от 300 ₽<small>за страницу, 1 800 знаков</small></b><button class="order-btn" data-svc="Переводы">Заказать</button></div>
           </div>
         </article>
         <article data-k="mp" class="prod rv"><div class="ico" aria-hidden="true">3D</div><div class="info">
@@ -1088,6 +1051,9 @@ html.dlg-lock{overflow:hidden}
             <div class="buy"><b>от 2 000 ₽<small>за простую модель</small></b><button class="order-btn" data-svc="3D-модели">Заказать</button></div>
           </div>
         </article>
+        </div>
+        </div>
+        <div class="mini">
         <article data-k="uchet docs mp site smm video clips photo text tr" class="prod rv wide"><div class="ico" aria-hidden="true"><svg width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M9.5 9.5a2.5 2.5 0 114 2c-.8.6-1.5 1-1.5 2"/><path d="M12 17h.01"/></svg></div><div class="info">
             <h3>Другая задача</h3>
             <p>Не нашли свою? Опишите, и я скажу, можно ли это сделать.</p>
@@ -1096,6 +1062,7 @@ html.dlg-lock{overflow:hidden}
           </div>
         </article>
         </div>
+      </div>
       </div>
     </div>
   </section>
@@ -1110,7 +1077,7 @@ html.dlg-lock{overflow:hidden}
       <ol class="flow rv">
         <li><b>Разбор</b><span>Бесплатно. В течение часа отвечаю, что сделаю, за какой срок и сколько это стоит. Срочно можно за +50%</span></li>
         <li><b>Начало работы</b><span>Разбираю задачу и вместе с вами составляю ТЗ, чтобы точно понять, что вы хотите получить</span></li>
-        <li><b>Работа</b><span><mark>Предоплата 50%</mark> Три правки уже входят в цену</span></li>
+        <li><b>Работа</b><span><strong class="tag">Предоплата 50%</strong> Три правки уже входят в цену</span></li>
         <li><b>Готово</b><span>Если есть правки, исправляем. Затем отдаю файлы, показываю, как пользоваться, и остаюсь на связи</span></li>
       </ol>
     </div>
@@ -1171,12 +1138,65 @@ html.dlg-lock{overflow:hidden}
     <div class="orb" aria-hidden="true"></div>
     <div class="wrap">
       <h2 class="rv">Начнём?</h2>
-      <p class="rv">Опишите задачу. Ответ и цена в течение часа в любое время суток, если не сплю 🙂</p>
+      <p class="rv">Опишите задачу. Ответ и цена обычно в течение часа, без выходных.</p>
       <div class="cta-row rv"><a class="btn btn-glow" href="mailto:pz.sam@yandex.ru">Написать на почту</a><a class="btn btn-line" href="https://www.avito.ru/user/81c87984345cf748bfb98c0b51673621/profile">Написать на Авито</a><a class="btn btn-line" href="https://t.me/semapz">Telegram @semapz</a></div>
       <div class="contact-line"><span>pz.sam@yandex.ru</span><button class="copy" type="button" data-copy="pz.sam@yandex.ru">Скопировать почту</button></div>
     </div>
   </section>
 </main>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
+  <linearGradient id="glx" x1="0" x2="1"><stop offset="0" stop-color="#F2C46D"/><stop offset=".5" stop-color="#7E97D6"/><stop offset="1" stop-color="#FFE7B0"/></linearGradient>
+  <symbol id="lgo" viewBox="0 0 40 40"><circle cx="20" cy="20" r="17" fill="none" stroke="url(#glx)" stroke-width="3.5"/><path d="M13 27V13l14 14V13" fill="none" stroke="#fff" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+  <linearGradient id="cbf" x1="0" x2="1"><stop offset="0" stop-color="#050916"/><stop offset=".07" stop-color="#17255a"/><stop offset=".2" stop-color="#34489a"/><stop offset=".33" stop-color="#1b2a66"/><stop offset=".78" stop-color="#0f1838"/><stop offset="1" stop-color="#1c2a5e"/></linearGradient>
+  <linearGradient id="cbs" x1="0" x2="1" y1="0" y2=".2"><stop offset="0" stop-color="#16171a"/><stop offset=".5" stop-color="#0e0f11"/><stop offset="1" stop-color="#060607"/></linearGradient>
+  <linearGradient id="cbv" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".12"/><stop offset=".22" stop-color="#fff" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity=".4"/></linearGradient>
+  <linearGradient id="labsh" x1="0" x2="1"><stop offset="0" stop-color="#000" stop-opacity=".22"/><stop offset=".12" stop-color="#000" stop-opacity="0"/><stop offset=".7" stop-color="#fff" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity=".18"/></linearGradient>
+  <linearGradient id="capg" x1="0" x2="1"><stop offset="0" stop-color="#7a5110"/><stop offset=".28" stop-color="#E9B355"/><stop offset=".48" stop-color="#FBE3A8"/><stop offset=".72" stop-color="#D9A040"/><stop offset="1" stop-color="#5e3e0c"/></linearGradient>
+  <linearGradient id="oil" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffcf5a" stop-opacity=".8"/><stop offset="1" stop-color="#c47a12" stop-opacity=".9"/></linearGradient>
+  <filter id="soft" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="1.6"/></filter>
+  <filter id="shd" x="-50%" y="-200%" width="200%" height="500%"><feGaussianBlur stdDeviation="5"/></filter>
+  <symbol id="nk" viewBox="0 0 40 40">
+    <circle cx="20" cy="21" r="15.5" fill="none" stroke="#E9B355" stroke-width="3.2"/>
+    <path d="M20 1.5l4.2 7h-8.4z" fill="#E9B355"/>
+    <path d="M35.5 21h-3M20 36.5v-3M4.5 21h3" stroke="#E9B355" stroke-width="2.4" stroke-linecap="round"/>
+    <path d="M14.5 27.5v-13l11 13v-13" fill="none" stroke="currentColor" stroke-width="3.3" stroke-linecap="round" stroke-linejoin="round"/>
+  </symbol>
+  <symbol id="can" viewBox="0 0 240 336">
+    <ellipse cx="120" cy="324" rx="92" ry="8" fill="#000" opacity=".45" filter="url(#shd)"/>
+    <g transform="translate(20,0)">
+    <!-- front face: body with the handle slot in the upper back corner -->
+    <path fill-rule="evenodd" fill="url(#cbf)" d="M24 304 L24 98 C24 86 30 80 40 78 L50 78 L50 56 L86 56 L86 72 C104 68 132 58 152 52 C164 48 174 49 176 58 L176 304 C176 312 170 318 162 318 L38 318 C30 318 24 312 24 304 Z M112 84 C112 80 115 78 119 77 L160 67 C165 66 168 69 168 73 L168 82 C168 86 165 88 161 89 L120 99 C115 100 112 98 112 94 Z"/>
+    <path fill-rule="evenodd" fill="url(#cbv)" d="M24 304 L24 98 C24 86 30 80 40 78 L50 78 L50 56 L86 56 L86 72 C104 68 132 58 152 52 C164 48 174 49 176 58 L176 304 C176 312 170 318 162 318 L38 318 C30 318 24 312 24 304 Z M112 84 C112 80 115 78 119 77 L160 67 C165 66 168 69 168 73 L168 82 C168 86 165 88 161 89 L120 99 C115 100 112 98 112 94 Z"/>
+    <path d="M113 93 L113 85 C113 81 116 79 120 78 L160 68" fill="none" stroke="#000" stroke-opacity=".7" stroke-width="3"/>
+    <path d="M118 98 L161 88 C165 87 167 85 167 82" fill="none" stroke="#fff" stroke-opacity=".18" stroke-width="1.5"/>
+    <path d="M90 70 C108 65 134 56 152 51 C162 48 170 49 173 54" fill="none" stroke="#fff" stroke-opacity=".32" stroke-width="2.5" stroke-linecap="round" filter="url(#soft)"/>
+    <path d="M175.5 60 L175.5 304" stroke="#fff" stroke-opacity=".2" stroke-width="1.6"/>
+    <path d="M30 100 C30 90 34 85 42 84" fill="none" stroke="#fff" stroke-opacity=".25" stroke-width="2" filter="url(#soft)"/>
+    <!-- cap on a short neck at the front -->
+    <rect x="46" y="27" width="44" height="31" rx="4" fill="url(#capg)"/>
+    <ellipse cx="68" cy="27.5" rx="22" ry="5" fill="#FBE3A8"/>
+    <ellipse cx="68" cy="27.5" rx="15" ry="3" fill="#E9B355"/>
+    <g stroke="#000" stroke-opacity=".22" stroke-width="1.3"><path d="M52 32v24M57.5 33v24M63 33v24M68.5 33v24M74 33v24M79.5 33v24M85 32v24"/></g>
+    <rect x="44" y="54" width="48" height="5" rx="2" fill="#111214"/>
+    <!-- label -->
+    <rect x="38" y="112" width="126" height="182" rx="8" fill="#fff"/>
+    <svg x="44" y="118" width="22" height="22" viewBox="0 0 40 40" color="#17181b"><use href="#nk"/></svg>
+    <text x="70" y="127" font-family="Inter Tight,Inter,Arial,sans-serif" font-size="9.6" font-weight="800" fill="#17181b" letter-spacing=".4">СЕВЕРНЫЙ</text>
+    <text x="70" y="138" font-family="Inter Tight,Inter,Arial,sans-serif" font-size="9.6" font-weight="800" fill="#17181b" letter-spacing=".4">КЛЮЧ</text>
+    <text x="101" y="190" text-anchor="middle" font-family="Inter Tight,Inter,Arial,sans-serif" font-size="33" font-weight="900" fill="#17181b" letter-spacing="-1">5W-30</text>
+    <rect x="38" y="204" width="126" height="28" fill="#1E3A8A"/>
+    <text x="101" y="223" text-anchor="middle" font-family="Inter Tight,Inter,Arial,sans-serif" font-size="11.5" font-weight="800" fill="#F8DA96" letter-spacing="2.2">СИНТЕТИКА</text>
+    <text x="101" y="252" text-anchor="middle" font-family="Inter,Arial,sans-serif" font-size="9.6" font-weight="600" fill="#5a5a60">Моторное масло</text>
+    <text x="101" y="264" text-anchor="middle" font-family="Inter,Arial,sans-serif" font-size="8" font-weight="600" fill="#8e8e93">API SP · ACEA C3</text>
+    <text x="101" y="283" text-anchor="middle" font-family="Inter Tight,Inter,Arial,sans-serif" font-size="15" font-weight="900" fill="#17181b">4 л</text>
+    <rect x="38" y="112" width="126" height="182" rx="8" fill="url(#labsh)"/>
+    <rect x="31" y="92" width="6" height="214" rx="3" fill="#fff" opacity=".2" filter="url(#soft)"/>
+    <path d="M30 306 H172" stroke="#fff" stroke-opacity=".07" stroke-width="1.5"/>
+    <rect x="29" y="122" width="7" height="176" rx="3.5" fill="#fff" fill-opacity=".07" stroke="#fff" stroke-opacity=".14"/>
+    <rect x="30" y="168" width="5" height="129" rx="2.5" fill="url(#oil)"/>
+    </g>
+  </symbol>
+</defs></svg>
 <div class="mbar" id="mbar" aria-hidden="true"><a class="btn btn-light" href="mailto:pz.sam@yandex.ru" tabindex="-1">Написать на почту</a><a class="btn btn-line" href="https://www.avito.ru/user/81c87984345cf748bfb98c0b51673621/profile" tabindex="-1">Авито</a></div>
 
 <dialog class="dlg" id="demoDlg" aria-labelledby="dlgTitle">

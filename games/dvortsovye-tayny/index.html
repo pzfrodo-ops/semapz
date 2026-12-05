@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="description" content="Дворцовые тайны — логические головоломки о дворцовых переворотах 1740–1801 годов. Расставьте участников по плану дворца и найдите заговорщика.">
+<meta name="description" content="Дворцовые тайны — логические головоломки о дворцовых переворотах 1725–1801 годов. Расставьте участников по плану дворца и найдите заговорщика.">
 <link rel="icon" href="/favicon.svg" type="image/svg+xml">
 <title>Дворцовые тайны</title>
 <link rel="stylesheet" href="fonts.css">
@@ -27,7 +27,9 @@ button{font:inherit;color:inherit}
 <style>
 .scene{position:fixed;inset:0;z-index:0;pointer-events:none}
 .scene svg{width:100%;height:100%;display:block}
-.tw{animation:tw 5s ease-in-out infinite}@keyframes tw{50%{opacity:.2}}
+.tw{animation:tw var(--d,5s) ease-in-out infinite}@keyframes tw{50%{opacity:.15}}
+.tw2{animation:tw2 var(--d,3s) ease-in-out infinite}@keyframes tw2{0%,100%{opacity:1;transform:scale(1)}50%{opacity:.35;transform:scale(.6)}}
+.shoot{animation:shoot var(--d,11s) linear infinite;opacity:0}@keyframes shoot{0%,88%{opacity:0;transform:translate(0,0)}90%{opacity:1}100%{opacity:0;transform:translate(-260px,130px)}}
 .halo{animation:glow 7s ease-in-out infinite}@keyframes glow{50%{opacity:.35}}
 .moon{animation:bob 14s ease-in-out infinite}@keyframes bob{50%{transform:translateY(-10px)}}
 .cloud{animation:drift 80s linear infinite}@keyframes drift{from{transform:translateX(-300px)}to{transform:translateX(260px)}}
@@ -59,49 +61,57 @@ button{font:inherit;color:inherit}
 
 <style>
 .home{position:absolute;left:max(3vw,14px);top:14px;display:inline-flex;align-items:center;min-height:44px;color:var(--gold);font-weight:700;text-decoration:none;z-index:2}.home:hover{color:var(--gold2)}
-.top{position:relative;z-index:1;max-width:1400px;margin:auto;padding:22px max(3vw,14px) 6px;display:grid;justify-items:center;gap:14px;text-align:center}
-.crest{display:grid;justify-items:center;gap:4px}
-.crest h1{font:700 clamp(38px,5.6vw,60px)/1.02 "Inter Tight",Inter,sans-serif;color:var(--gold2);letter-spacing:-.035em}
-.crest .sub{margin:0;font:500 clamp(16px,1.8vw,19px)/1.3 Inter,sans-serif;color:var(--mut)}
-.nav{display:flex;gap:10px;flex-wrap:wrap;justify-content:center}
-.nav button{background:var(--panel);border:1px solid var(--line);border-radius:999px;padding:8px 22px 8px 18px;min-height:54px;cursor:pointer;text-align:left;line-height:1.2;display:grid;grid-template-columns:auto auto;gap:0 10px;align-items:center}
-.nav b{font:700 22px/1 "Inter Tight",Inter,sans-serif;letter-spacing:-.03em;color:var(--gold);grid-row:span 2}
-.nav span{font-weight:700;font-size:15px}
-.nav small{color:var(--mut);font-size:14px}
+.top{position:relative;z-index:1;max-width:1440px;margin:auto;padding:14px max(2vw,14px) 10px;display:flex;align-items:center;gap:18px 28px;flex-wrap:wrap}
+.crest{display:flex;align-items:center;gap:12px;flex:none}
+.crest h1{font:700 30px/1 "Inter Tight",Inter,sans-serif;color:var(--gold2);letter-spacing:-.035em}
+.crest .sub{margin:2px 0 0;font:500 14px/1.3 Inter,sans-serif;color:var(--mut)}
+.nav{display:flex;gap:8px;flex-wrap:wrap;justify-content:flex-end;flex:1}
+.nav button{background:var(--panel);border:1px solid var(--line);border-radius:999px;padding:6px 16px 6px 12px;min-height:46px;cursor:pointer;text-align:left;line-height:1.15;display:grid;grid-template-columns:auto auto;gap:0 8px;align-items:center}
+.nav b{font:700 18px/1 "Inter Tight",Inter,sans-serif;letter-spacing:-.03em;color:var(--gold);grid-row:span 2}
+.nav span{font-weight:700;font-size:13px}
+.nav small{color:var(--mut);font-size:12px}
 .nav button[aria-current=true]{border-color:var(--gold);box-shadow:0 0 0 1px var(--gold) inset;background:#1d2850}
 .nav .done span::after{content:" ✓";color:var(--ok)}
-@media(max-width:700px){.nav{flex-wrap:nowrap;overflow-x:auto;justify-content:flex-start;width:100%;padding-bottom:6px}.nav button{flex:none}}
+@media(max-width:1000px){.top{flex-direction:column;align-items:center;text-align:center}.crest{flex-direction:column;gap:4px}.nav{flex-wrap:nowrap;overflow-x:auto;justify-content:flex-start;width:100%;padding-bottom:4px}.nav button{flex:none}}
 </style>
 <header class="top">
   <a class="home" href="/#games">← SEMA AI</a>
   <div class="crest">
-    <svg width="46" height="34" viewBox="0 0 46 34" aria-hidden="true"><path d="M5 30 L5 14 L13 21 L23 4 L33 21 L41 14 L41 30Z" fill="#F2C46D" stroke="#8a6a2a" stroke-width="1.4"/><circle cx="23" cy="4" r="3" fill="#FFE7B0"/><circle cx="5" cy="14" r="2.4" fill="#FFE7B0"/><circle cx="41" cy="14" r="2.4" fill="#FFE7B0"/><path d="M5 26H41" stroke="#8a6a2a" stroke-width="1.4"/></svg>
-    <h1>Дворцовые тайны</h1>
-    <p class="sub">Головоломки о дворцовых переворотах · 1740–1801</p>
+    <svg width="40" height="30" viewBox="0 0 46 34" aria-hidden="true"><path d="M5 30 L5 14 L13 21 L23 4 L33 21 L41 14 L41 30Z" fill="#F2C46D" stroke="#8a6a2a" stroke-width="1.4"/><circle cx="23" cy="4" r="3" fill="#FFE7B0"/><circle cx="5" cy="14" r="2.4" fill="#FFE7B0"/><circle cx="41" cy="14" r="2.4" fill="#FFE7B0"/><path d="M5 26H41" stroke="#8a6a2a" stroke-width="1.4"/></svg>
+    <div><h1>Дворцовые тайны</h1><p class="sub">Дворцовые перевороты · 1725–1801</p></div>
   </div>
   <nav class="nav" id="nav" aria-label="Главы"></nav>
 </header>
 
 <style>
-.wrap{position:relative;z-index:1;max-width:1400px;margin:auto;padding:8px max(3vw,14px) 56px;display:grid;gap:26px;grid-template-columns:minmax(0,1fr) minmax(360px,500px);align-items:start}
-@media(max-width:1000px){.wrap{grid-template-columns:minmax(0,1fr)}}
-.casehead{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 14px;margin-bottom:12px}
-.casehead h2{font:700 30px/1.1 "Inter Tight",Inter,sans-serif;letter-spacing:-.03em;color:var(--gold2)}
-.casehead p{margin:0;color:var(--mut);font-size:15px}
-.frame{background:linear-gradient(145deg,#f3d58f,#b98d3c 40%,#f0cf86 60%,#a77a2e);border-radius:14px;padding:10px;box-shadow:0 24px 60px rgba(0,0,0,.55);width:fit-content;max-width:100%;margin:auto}
-.mat{background:#0f1631;border-radius:8px;padding:6px;display:grid;grid-template-columns:24px auto;grid-template-rows:24px auto;gap:4px}
-.nums{display:flex;color:var(--gold2);font:700 14px/24px Inter,sans-serif}
-.nums span{width:var(--c);text-align:center}
-.rows{display:flex;flex-direction:column;color:var(--gold2);font:700 14px Inter,sans-serif}
-.rows span{height:var(--c);display:grid;place-items:center;width:24px}
+.wrap{position:relative;z-index:1;max-width:1440px;margin:auto;padding:4px max(2vw,14px) 40px;display:grid;gap:22px;grid-template-columns:minmax(0,1fr) minmax(360px,420px);align-items:start}
+.case{min-width:0}
+.casehead{display:flex;flex-wrap:wrap;align-items:baseline;gap:2px 14px;margin-bottom:10px}
+.casehead h2{font:700 26px/1.1 "Inter Tight",Inter,sans-serif;letter-spacing:-.03em;color:var(--gold2)}
+.casehead p{margin:0;color:var(--mut);font-size:14px}
+.frame{background:linear-gradient(145deg,#f3d58f,#b98d3c 40%,#f0cf86 60%,#a77a2e);border-radius:14px;padding:8px;box-shadow:0 24px 60px rgba(0,0,0,.55);width:fit-content;max-width:100%;margin:auto}
+.mat{background:#0f1631;border-radius:8px;padding:6px;display:grid;grid-template-columns:var(--rl) auto;grid-template-rows:var(--rl) auto;gap:6px;--rl:28px}
+.nums,.rows{display:flex;background:#18224a;border-radius:6px}
+.rows{flex-direction:column}
+.nums span,.rows span{display:grid;place-items:center;color:var(--gold2);font:700 13px/1 Inter,sans-serif}
+.nums span{width:var(--c);height:var(--rl)}
+.rows span{height:var(--c);width:var(--rl)}
+.nums span+span{border-left:1px solid #2e3b6b}
+.rows span+span{border-top:1px solid #2e3b6b}
+.nums i,.rows i{font-style:normal;min-width:20px;height:20px;border-radius:5px;display:grid;place-items:center;background:#0f1631}
+@media(max-width:560px){.wrap,.top{padding-left:8px;padding-right:8px}.frame{padding:4px;border-radius:10px}.mat{padding:3px;gap:4px;--rl:20px}.nums i,.rows i{min-width:16px;height:16px;font-size:11px}}
 .compass{display:grid;place-items:center}
 .board{position:relative;width:calc(var(--c)*var(--n));height:calc(var(--c)*var(--n))}
 .board>svg{position:absolute;inset:0;width:100%;height:100%}
 .cells{position:absolute;inset:0;display:grid;grid-template-columns:repeat(var(--n),1fr);grid-template-rows:repeat(var(--n),1fr)}
 .cell{border:0;background:transparent;padding:0;cursor:pointer;position:relative;display:grid;place-items:center}
 .cell:hover{background:rgba(242,196,109,.22)}
-.cell.no{background:rgba(120,20,40,.2);box-shadow:inset 0 0 0 2px rgba(224,101,111,.55);cursor:not-allowed}
-.xm{position:absolute;left:50%;top:50%;width:44%;height:44%;transform:translate(-50%,-50%);pointer-events:none}
+@media (hover:hover){.cell.no:hover{background:rgba(120,20,40,.22);box-shadow:inset 0 0 0 2px rgba(224,101,111,.6);cursor:not-allowed}}
+.xm{position:absolute;left:50%;top:50%;width:46%;height:46%;transform:translate(-50%,-50%);pointer-events:none}
+.board.tiny .il{display:none}
+.board.nolbl .il{display:none}
+.cell.sel-hint{box-shadow:inset 0 0 0 2px rgba(242,196,109,.55)}
+.btn.main.ready{animation:ready 1.6s ease-in-out infinite}@keyframes ready{50%{transform:scale(1.04)}}
 .tk{position:relative;width:calc(var(--c)*.8);height:calc(var(--c)*.8);border-radius:50%;border:3px solid var(--gold);background:#0f1631;box-shadow:0 4px 12px rgba(0,0,0,.5);z-index:1;display:grid;place-items:center;color:#fff;font:700 calc(var(--c)*.3)/1 "Inter Tight",Inter,sans-serif}
 .tk .face{position:absolute;inset:0;border-radius:50%;overflow:hidden}
 .tk .ini{position:absolute;right:-7px;bottom:-7px;min-width:24px;height:22px;padding:0 4px;border-radius:11px;background:var(--gold);color:#0A0F1F;font:800 12px/22px Inter,sans-serif;text-align:center}
@@ -109,7 +119,75 @@ button{font:inherit;color:inherit}
 .tk.err{border-color:var(--bad);box-shadow:0 0 0 4px var(--bad)}
 .tk.hint{outline:3px dashed var(--ok);outline-offset:3px}
 .cell.shake{animation:shake .35s}@keyframes shake{25%{transform:translateX(-5px)}75%{transform:translateX(5px)}}
-.lbl{position:absolute;background:rgba(10,15,31,.82);color:var(--gold2);border-radius:0 0 8px 0;padding:1px 8px;font:700 clamp(11px,calc(var(--c)*.17),13px)/1.6 Inter,sans-serif;white-space:nowrap;pointer-events:none;z-index:2;max-width:calc(var(--c)*2.4);overflow:hidden;text-overflow:ellipsis}
+
+.lbl{position:absolute;background:#fff;color:#1d2547;border:2px solid #1d2547;border-radius:999px;padding:0 8px;font:800 11px/18px Inter,sans-serif;letter-spacing:.04em;text-transform:uppercase;white-space:nowrap;pointer-events:none;z-index:2;overflow:hidden;text-overflow:ellipsis}
+.board.tiny .lbl{font-size:9px;line-height:14px;padding:0 5px;border-width:1.5px}
+.side{position:sticky;top:10px;max-height:calc(100vh - 140px);display:flex;flex-direction:column;gap:10px}
+.howto{background:linear-gradient(180deg,#26305e,#1a2349);border:2px solid var(--gold);border-radius:18px;padding:0 16px}
+.howto summary{cursor:pointer;list-style:none;display:flex;align-items:center;gap:10px;min-height:52px;font:700 18px/1 "Inter Tight",Inter,sans-serif;color:var(--gold2)}
+.howto summary::-webkit-details-marker{display:none}
+.howto summary::after{content:"Свернуть";margin-left:auto;font:600 13px Inter,sans-serif;color:var(--mut)}
+.howto:not([open]) summary::after{content:"Показать"}
+.howto ol{margin:0 0 14px;padding-left:22px;display:grid;gap:5px;font-size:15px;line-height:1.4}
+.howto b{color:var(--gold2)}
+.panel{display:flex;flex-direction:column;gap:10px;min-height:0;flex:1}
+.status{margin:0;display:flex;gap:10px;align-items:center;background:var(--gold2);color:#1a1606;border-radius:14px;padding:9px 14px;font-size:15px;font-weight:600;line-height:1.4}
+.status.bad{background:#ffd6d6;color:#3a0c12}.status.good{background:#cdf3e4;color:#0c2a1f}
+.glob[hidden]{display:none}
+.glob{display:flex;gap:10px;align-items:center;background:var(--panel);border:1px solid var(--gold);border-radius:14px;padding:9px 14px;font-weight:700;font-size:15px}
+.cards{display:grid;gap:8px;overflow:auto;min-height:120px;flex:1;padding-right:2px}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:10px 12px;cursor:pointer;text-align:left;display:grid;grid-template-columns:52px 1fr;gap:0 12px;align-items:center}
+.card .pt{width:52px;height:52px;border-radius:12px;overflow:hidden;grid-row:span 2;border:2px solid var(--gold)}
+.card .nm{font:700 17px/1.15 "Inter Tight",Inter,sans-serif;letter-spacing:-.02em;color:var(--gold2)}
+.card .who{font-size:13px;color:var(--mut);line-height:1.25}
+.card .cl{grid-column:1/-1;font-size:15px;line-height:1.4;background:rgba(255,255,255,.06);border-radius:10px;padding:7px 10px;margin-top:8px}
+.card[aria-pressed=true]{border-color:var(--gold);box-shadow:0 0 0 2px var(--gold)}
+.card.placed .nm::after{content:"\00a0●";font:13px Inter;color:var(--ok);vertical-align:middle}
+.card.vic{border-color:#8a3040;background:rgba(48,16,28,.92)}
+.card.vic .pt{border-color:#e0656f}
+.card.vic .cl{background:rgba(224,101,111,.16)}
+.chips{display:none}
+.acts{display:grid;gap:8px;background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:10px}
+.acts .row1{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.acts .row2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.5fr);gap:8px}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:7px;background:transparent;border:1px solid var(--line);border-radius:999px;min-height:44px;padding:6px 12px;cursor:pointer;font-weight:600;font-size:14px;color:var(--ink)}
+.btn:hover{border-color:var(--blue)}
+.btn svg{flex:none}
+.btn.big{background:var(--panel2);border-color:var(--blue);font-weight:700;font-size:15px;min-height:50px}
+.btn.main{background:linear-gradient(180deg,#F8DA96,#E9B355);color:#1a1606;border:0;font-weight:800;font-size:16px;min-height:50px;box-shadow:0 6px 16px rgba(0,0,0,.45)}
+.links{display:flex;gap:8px;justify-content:center;flex-wrap:wrap}
+.links button{background:none;border:0;color:var(--mut);font:600 13px Inter,sans-serif;text-decoration:underline;text-underline-offset:3px;cursor:pointer;min-height:36px;padding:0 6px}
+.links button:hover{color:var(--gold2)}
+.mlinks{display:none}
+@media(max-width:1000px){
+  .wrap{display:flex;flex-direction:column;gap:12px;align-items:stretch}
+  .side,.panel{display:contents}
+  .howto{order:-1}
+  .chips{display:flex;gap:6px;overflow-x:auto;padding:2px 2px 4px;margin-top:10px}
+  .chip{flex:none;display:flex;align-items:center;gap:6px;background:var(--panel2);border:1px solid var(--line);border-radius:99px;padding:3px 12px 3px 3px;min-height:44px;cursor:pointer;font-weight:600;font-size:14px;color:var(--ink)}
+  .chip .pt{width:36px;height:36px;border-radius:50%;overflow:hidden;border:2px solid var(--gold)}
+  .chip[aria-pressed=true]{border-color:var(--gold);box-shadow:0 0 0 2px var(--gold);background:#26315e}
+  .chip.placed{opacity:.55}
+  .cards{overflow:visible;flex:none}
+  .acts{position:sticky;bottom:0;z-index:5;border-radius:16px 16px 0 0;background:rgba(14,20,44,.97);box-shadow:0 -10px 30px rgba(0,0,0,.45);display:flex;gap:6px;padding:8px}
+  .acts .row1,.acts .row2{display:contents}
+  .acts .t,.acts #reset,.acts .links{display:none}
+  .acts .btn{min-height:48px;padding:6px 12px}
+  .acts #check{flex:1.2;font-size:14px;padding:6px 8px}.acts #accuse{flex:1.6;font-size:15px;line-height:1.15}
+  .mlinks{display:flex}
+}
+.paneldata{display:none}
+.lg{display:grid;grid-template-columns:repeat(auto-fill,minmax(104px,1fr));gap:10px}
+.lg figure{margin:0;display:grid;justify-items:center;gap:4px;text-align:center;font-size:14px;font-weight:600}
+.lg svg{width:68px;height:68px;border-radius:10px}
+.lg .yes svg{box-shadow:0 0 0 3px #3f9a66}.lg .no svg{box-shadow:0 0 0 3px #c2414f}.lg .wn svg{box-shadow:0 0 0 3px #4f6aa8}
+.lgk{display:flex;flex-wrap:wrap;gap:8px 16px;font-size:14px;margin:4px 0 10px}
+.lgk i{display:inline-block;width:14px;height:14px;border-radius:4px;vertical-align:-2px;margin-right:6px}
+.set{display:grid;gap:12px}
+.set label{display:flex;gap:10px;align-items:center}
+.set input[type=checkbox]{width:22px;height:22px;accent-color:#b98d3c}
+.set input[type=range]{flex:1;accent-color:#b98d3c}
+.note{color:#5a5a6a;font-size:14px;margin:8px 0 0}
 </style>
 <main class="wrap">
 <section class="case" aria-labelledby="ctitle">
@@ -120,105 +198,50 @@ button{font:inherit;color:inherit}
     <div class="rows" id="rnums"></div>
     <div class="board" id="board"><svg id="bsvg" aria-hidden="true"></svg><div class="cells" id="cells" role="grid"></div></div>
   </div></div>
-
-<style>
-.dock{margin-top:18px;background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:16px;display:grid;gap:14px}
-.status{margin:0;display:flex;gap:10px;align-items:center;background:var(--gold2);color:#1a1606;border-radius:14px;padding:10px 14px;font-size:16px;font-weight:600;line-height:1.4}
-.status.bad{background:#ffd6d6;color:#3a0c12}.status.good{background:#cdf3e4;color:#0c2a1f}
-.lab{display:block;font-size:14px;font-weight:700;color:var(--mut);margin-bottom:6px}
-.chips{display:flex;gap:8px;overflow-x:auto;padding:2px 2px 6px}
-.chip{flex:none;display:flex;align-items:center;gap:8px;background:var(--panel2);border:1px solid var(--line);border-radius:99px;padding:4px 14px 4px 4px;min-height:48px;cursor:pointer;font-weight:600;font-size:15px}
-.chip .pt{width:38px;height:38px;border-radius:50%;overflow:hidden;border:2px solid var(--gold)}
-.chip[aria-pressed=true]{border-color:var(--gold);box-shadow:0 0 0 2px var(--gold);background:#26315e}
-.chip.placed{opacity:.55}
-.modes{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;background:#0c1229;border-radius:999px;padding:6px}
-.mode{display:flex;align-items:center;justify-content:center;gap:10px;background:transparent;border:0;border-radius:999px;min-height:56px;cursor:pointer;font-weight:700;font-size:17px;color:var(--mut)}
-.mode[aria-pressed=true]{background:var(--gold);color:#0A0F1F}
-.mode[aria-pressed=true] svg *{stroke:#0A0F1F}
-.acts{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
-.acts2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.6fr);gap:10px}
-.acts2 .btn{justify-content:center}
-.btn svg{flex:none}
-.btn{display:inline-flex;align-items:center;gap:8px;background:transparent;border:1px solid var(--line);border-radius:999px;min-height:46px;padding:8px 18px;cursor:pointer;font-weight:600;font-size:15px;color:var(--ink)}
-.btn:hover{border-color:var(--blue)}
-.btn.big{background:var(--panel2);border-color:var(--blue);font-weight:700;font-size:16px;min-height:52px;padding:8px 18px}
-.btn.main{background:linear-gradient(180deg,#F8DA96,#E9B355);color:#1a1606;border:0;font-weight:800;font-size:17px;min-height:56px;padding:8px 22px;box-shadow:0 6px 16px rgba(0,0,0,.45)}
-@media(max-width:560px){.mode{font-size:15px;gap:6px;min-height:52px}.acts .btn{flex:1;justify-content:center;padding:8px 6px;gap:6px}.acts2{grid-template-columns:1fr}}
-</style>
-  <div class="dock">
+  <div class="chips" id="chips"></div>
+</section>
+<aside class="side">
+  <details class="howto" id="howto" open><summary><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#F2C46D" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9.5"></circle><path d="M9.5 9.5a2.6 2.6 0 1 1 3.6 2.4c-.8.4-1.1.9-1.1 1.7M12 17h.01"></path></svg>Как играть</summary>
+    <ol>
+      <li>В каждом ряду и столбце стоит <b>один человек</b>.</li>
+      <li>Занимать можно пол, ковёр, кресло и кровать. Стол, камин, кадку, шкаф и сундук — <b>нельзя</b>.</li>
+      <li>«Рядом» — соседняя клетка по стороне, в той же комнате. Север — вверху.</li>
+      <li><b>Выберите карточку → нажмите клетку.</b> Крестик — долгое нажатие или правая кнопка мыши.</li>
+      <li>Последнюю клетку займёт свергнутый. Кто был с ним в комнате один — <b>заговорщик</b>.</li>
+    </ol>
+  </details>
+  <div class="panel">
     <p class="status" id="status" role="status"></p>
-    <div><span class="lab">Кого ставим</span><div class="chips" id="chips"></div></div>
-    <div class="modes" role="group" aria-label="Что делает нажатие на клетку">
-      <button class="mode" data-tool="place" aria-pressed="true"><svg width="22" height="22" viewBox="0 0 22 22" fill="none" aria-hidden="true"><circle cx="11" cy="11" r="8" stroke="#b4bdd4" stroke-width="2.4"/><circle cx="11" cy="11" r="3" stroke="#b4bdd4" stroke-width="2.4"/></svg>Фишка</button>
-      <button class="mode" data-tool="x" aria-pressed="false"><svg width="22" height="22" viewBox="0 0 22 22" fill="none" aria-hidden="true"><path d="M5 5l12 12M17 5L5 17" stroke="#b4bdd4" stroke-width="2.8" stroke-linecap="round"/></svg>Крестик</button>
-      <button class="mode" data-tool="erase" aria-pressed="false"><svg width="22" height="22" viewBox="0 0 22 22" fill="none" aria-hidden="true"><path d="M4 14l8-8 6 6-5 5H8z" stroke="#b4bdd4" stroke-width="2.2" stroke-linejoin="round"/><path d="M9 19h10" stroke="#b4bdd4" stroke-width="2.2" stroke-linecap="round"/></svg>Ластик</button>
-    </div>
+    <div class="glob" id="glob" hidden></div>
+    <div class="cards" id="cards"></div>
+    <div class="links mlinks"><button data-act="reset">Начать заново</button><button data-panel="legend">Легенда</button><button data-panel="hist">История главы</button><button data-panel="set">Настройки</button></div>
     <div class="acts">
-      <button class="btn" id="undo" title="Ctrl+Z"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M9 14L4 9l5-5"></path><path d="M4 9h11a5 5 0 0 1 0 10h-3"></path></svg>Отменить</button>
-      <button class="btn" id="hint"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M9 18h6M10 21h4M12 3a6 6 0 0 0-4 10.5c.8.8 1 1.6 1 2.5h6c0-.9.2-1.7 1-2.5A6 6 0 0 0 12 3z"></path></svg>Подсказка</button>
-      <button class="btn" id="reset">Заново</button>
-    </div>
-    <div class="acts2">
-      <button class="btn big" id="check"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" aria-hidden="true"><path d="M5 12l5 5 9-10"></path></svg>Проверить</button>
-      <button class="btn main" id="accuse">Назвать заговорщика</button>
+      <div class="row1">
+        <button class="btn" id="undo" title="Ctrl+Z"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M9 14L4 9l5-5"></path><path d="M4 9h11a5 5 0 0 1 0 10h-3"></path></svg><span class="t">Отменить</span></button>
+        <button class="btn" id="hint"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M9 18h6M10 21h4M12 3a6 6 0 0 0-4 10.5c.8.8 1 1.6 1 2.5h6c0-.9.2-1.7 1-2.5A6 6 0 0 0 12 3z"></path></svg><span class="t">Подсказка</span></button>
+        <button class="btn" id="reset">Заново</button>
+      </div>
+      <div class="row2">
+        <button class="btn big" id="check"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" aria-hidden="true"><path d="M5 12l5 5 9-10"></path></svg>Проверить</button>
+        <button class="btn main" id="accuse">Назвать заговорщика</button>
+      </div>
+      <div class="links"><button data-panel="legend">Легенда</button><button data-panel="hist">История главы</button><button data-panel="set">Настройки</button></div>
     </div>
   </div>
-</section>
-
-<style>
-.side{display:grid;gap:14px}
-.glob[hidden]{display:none}
-.glob{display:flex;gap:10px;align-items:center;background:var(--panel);border:1px solid var(--gold);border-radius:14px;padding:10px 14px;font-weight:700}
-.cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:10px}
-.card{background:var(--panel);border:1px solid var(--line);border-radius:20px;padding:12px;cursor:pointer;text-align:left;display:grid;grid-template-columns:64px 1fr;gap:2px 12px;align-items:center}
-.card .pt{width:64px;height:64px;border-radius:14px;overflow:hidden;grid-row:span 2;border:2px solid var(--gold)}
-.card .nm{font:700 19px/1.15 "Inter Tight",Inter,sans-serif;letter-spacing:-.02em;color:var(--gold2)}
-.card .who{font-size:14px;color:var(--mut);line-height:1.3}
-.card .cl{grid-column:1/-1;font-size:16px;line-height:1.4;background:rgba(255,255,255,.06);border-radius:10px;padding:8px 10px;margin-top:8px}
-.card[aria-pressed=true]{border-color:var(--gold);box-shadow:0 0 0 2px var(--gold)}
-.card.placed .nm::after{content:"\00a0●";font:14px Inter;color:var(--ok);vertical-align:middle}
-.card.vic{border-color:#8a3040;background:rgba(48,16,28,.9)}
-.card.vic .pt{border-color:#e0656f}
-.card.vic .cl{background:rgba(224,101,111,.16)}
-details.acc{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:0 14px}
-details.acc summary{cursor:pointer;font-weight:700;min-height:50px;display:flex;align-items:center;gap:10px;list-style:none}
-details.acc summary::-webkit-details-marker{display:none}
-details.acc summary::after{content:"+";margin-left:auto;font-size:22px;color:var(--gold)}
-details.acc[open] summary::after{content:"–"}
-details.acc .in{padding:0 0 14px;font-size:16px}
-details.acc ul{margin:0;padding-left:20px;display:grid;gap:6px}
-.lg{display:grid;grid-template-columns:repeat(auto-fill,minmax(110px,1fr));gap:10px}
-.lg figure{margin:0;display:grid;justify-items:center;gap:4px;text-align:center;font-size:14px;font-weight:600}
-.lg svg{width:72px;height:72px;border-radius:10px}
-.lg .yes svg{box-shadow:0 0 0 3px #6fcf97}.lg .no svg{box-shadow:0 0 0 3px #e0656f}.lg .wn svg{box-shadow:0 0 0 3px var(--blue)}
-.lgk{display:flex;flex-wrap:wrap;gap:8px 16px;font-size:14px;margin:4px 0 10px}
-.lgk i{display:inline-block;width:14px;height:14px;border-radius:4px;vertical-align:-2px;margin-right:6px}
-.set{display:grid;gap:12px}
-.set label{display:flex;gap:10px;align-items:center}
-.set input[type=checkbox]{width:22px;height:22px;accent-color:var(--gold)}
-.set input[type=range]{flex:1;accent-color:var(--gold)}
-.note{color:var(--mut);font-size:14px;margin:8px 0 0}
-</style>
-<aside class="side">
-  <div class="glob" id="glob" hidden></div>
-  <div class="cards" id="cards"></div>
-  <details class="acc"><summary>Как играть</summary><div class="in"><ul>
-    <li>В каждом ряду и в каждом столбце — ровно один человек.</li>
-    <li>Стоять можно на полу, ковре, в кресле и на кровати. Стол, камин, кадку, шкаф и сундук занимать нельзя.</li>
-    <li>«Рядом» — соседняя клетка сверху, снизу, слева или справа, в той же комнате; по диагонали не считается.</li>
-    <li>Север — вверху, запад — слева. «Западнее Миниха» — в любом столбце левее его.</li>
-    <li>Когда все расставлены, свергнутый занимает последнюю свободную клетку. Кто был с ним в комнате наедине — заговорщик.</li>
-  </ul></div></details>
-  <details class="acc"><summary>Легенда</summary><div class="in" id="legend"></div></details>
-  <details class="acc"><summary>Историческая справка</summary><div class="in"><p id="hist" style="margin:0"></p><p class="note">Кто где стоял — игровой вымысел. Заговорщик совпадает с исторической версией.</p></div></details>
-  <details class="acc"><summary>Настройки</summary><div class="in set">
-    <label>Размер поля <input type="range" id="csize" min="420" max="900" step="20"> <span id="cval"></span></label>
-    <label><input type="checkbox" id="oauto"> Зачёркивать ряд и столбец автоматически</label>
-    <label><input type="checkbox" id="oconf"> Подсвечивать двоих в одном ряду или столбце</label>
-    <label><input type="checkbox" id="oforb"> Штриховать запретные клетки</label>
-  </div></details>
 </aside>
 </main>
+<div class="paneldata">
+  <div id="p-legend"><h2>Легенда</h2><div id="legend"></div></div>
+  <div id="p-hist"><h2>Как было на самом деле</h2><p id="hist"></p><p class="note">Кто где стоял — игровой вымысел. Заговорщик совпадает с исторической версией.</p></div>
+  <div id="p-set"><h2>Настройки</h2><div class="set">
+    <label>Размер поля <input type="range" id="csize" min="420" max="1000" step="20"> <span id="cval"></span></label>
+    <label><input type="checkbox" id="olbl"> Подписи предметов</label>
+    <label><input type="checkbox" id="oauto"> Зачёркивать ряд и столбец автоматически</label>
+    <label><input type="checkbox" id="oconf"> Подсвечивать двоих в одном ряду или столбце</label>
+    <label><input type="checkbox" id="oforb"> Отмечать запретные клетки при наведении</label>
+  </div></div>
+</div>
+
 
 <style>
 .sheet{position:fixed;inset:0;background:rgba(5,8,18,.75);display:grid;place-items:center;z-index:10;padding:16px}
@@ -323,87 +346,110 @@ const DRAW = (() => {
     return `<svg viewBox="8 6 84 84" width="100%" height="100%" role="img" aria-label="${p.name}">${s}</svg>`;
   }
 
-  // ---------- полы, мебель ----------
+  // ---------- полы и мебель: плоский рисунок, мало деталей, одна палитра ----------
+  const INK = '#1d2547', FURN = '#3a4472', FURN2 = '#5a659c', CREAM = '#f6f2ea', VEL = '#6f8bd0', ROSE = '#c46a7e', GREEN = '#5e9e54', ORANGE = '#f0a03a', WOOD = '#a27a52', GLD = '#d9a843';
   const FLOOR = {
-    parquet: ['#dcb98a', '#c9a271'], parquet2: ['#d2a47a', '#b98a60'], oak: ['#e3c9a0', '#cfb184'],
-    checker: ['#ece8e0', '#c9ccd4'], stone: ['#d8d3ca', '#bfb8ac'], marble: ['#f1ece2', '#d9b45a']
+    parquet: ['#f3e6cf', '#e5d2b2'], parquet2: ['#f7e9ee', '#ecd5dd'], oak: ['#efe6d2', '#e0d2b6'],
+    checker: ['#e6f2f7', '#cfe4ee'], stone: ['#eff0f4', '#d9dbe5'], marble: ['#f8f2df', '#e6d6a8']
   };
   const DEFS = `<defs>
-<pattern id="f-parquet" width="50" height="50" patternUnits="userSpaceOnUse"><rect width="50" height="50" fill="#dcb98a"/><path d="M0 8.3h25M0 16.6h25M25 0v25M33.3 0v25M41.6 0v25M0 25v25M8.3 25v25M16.6 25v25M25 33.3h25M25 41.6h25" stroke="#c09566" stroke-width="1.2"/><path d="M0 0h50M0 25h50M0 0v50M25 0v50" stroke="#b78c5c" stroke-width="1.4"/></pattern>
-<pattern id="f-parquet2" width="50" height="50" patternUnits="userSpaceOnUse"><rect width="50" height="50" fill="#d2a47a"/><path d="M0 8.3h25M0 16.6h25M25 0v25M33.3 0v25M41.6 0v25M0 25v25M8.3 25v25M16.6 25v25M25 33.3h25M25 41.6h25" stroke="#b5875c" stroke-width="1.2"/><path d="M0 0h50M0 25h50M0 0v50M25 0v50" stroke="#a87b50" stroke-width="1.4"/></pattern>
-<pattern id="f-oak" width="100" height="20" patternUnits="userSpaceOnUse"><rect width="100" height="20" fill="#e3c9a0"/><path d="M0 0h100M60 0v20" stroke="#c7aa7c" stroke-width="1.4"/></pattern>
-<pattern id="f-checker" width="100" height="100" patternUnits="userSpaceOnUse"><rect width="100" height="100" fill="#ece8e0"/><rect width="50" height="50" fill="#d6d8de"/><rect x="50" y="50" width="50" height="50" fill="#d6d8de"/></pattern>
-<pattern id="f-stone" width="50" height="50" patternUnits="userSpaceOnUse"><rect width="50" height="50" fill="#d8d3ca"/><path d="M0 0h50M0 25h50M0 0v25M25 25v25" stroke="#b9b2a5" stroke-width="1.6"/></pattern>
-<pattern id="f-marble" width="100" height="100" patternUnits="userSpaceOnUse"><rect width="100" height="100" fill="#f1ece2"/><path d="M50 0L100 50L50 100L0 50Z" fill="none" stroke="#e0cf9e" stroke-width="2"/></pattern>
-${lin('i-velvet', [[0, '#4a68b8'], [1, '#243a7e']])}${lin('i-gold', [[0, '#f0d58a'], [1, '#b8913e']])}${lin('i-marble', [[0, '#fbfaf7'], [1, '#dcdad6']], 1, 1)}${lin('i-wood', [[0, '#8a5a3a'], [1, '#5c3a24']], 1, 1)}${lin('i-cover', [[0, '#3d58a8'], [1, '#22356f']])}${lin('i-glass', [[0, '#eaf5fb'], [1, '#a5cfe6']], 1, 1)}${rad('i-crown', [[0, '#6fae5c'], [.7, '#3f7c3e'], [1, '#2c5a2e']], .45, .4, .6)}${rad('i-fire', [[0, '#ffe7a0'], [.5, '#f29a3a'], [1, '#b8401e']], .5, .7, .7)}
+<pattern id="f-parquet" width="100" height="50" patternUnits="userSpaceOnUse"><rect width="100" height="50" fill="#f3e6cf"/><path d="M0 0h100M0 25h100M60 0v25M20 25v25" stroke="#e2cdaa" stroke-width="2"/></pattern>
+<pattern id="f-oak" width="100" height="50" patternUnits="userSpaceOnUse"><rect width="100" height="50" fill="#efe6d2"/><path d="M0 0h100M0 25h100M35 0v25M80 25v25" stroke="#dccfb2" stroke-width="2"/></pattern>
+<pattern id="f-parquet2" width="50" height="50" patternUnits="userSpaceOnUse"><rect width="50" height="50" fill="#f7e9ee"/><rect width="25" height="25" fill="#edd7df"/><rect x="25" y="25" width="25" height="25" fill="#edd7df"/></pattern>
+<pattern id="f-checker" width="50" height="50" patternUnits="userSpaceOnUse"><rect width="50" height="50" fill="#e6f2f7"/><rect width="25" height="25" fill="#cfe4ee"/><rect x="25" y="25" width="25" height="25" fill="#cfe4ee"/></pattern>
+<pattern id="f-stone" width="50" height="50" patternUnits="userSpaceOnUse"><rect width="50" height="50" fill="#eff0f4"/><path d="M0 0h50M0 0v50" stroke="#d9dbe5" stroke-width="2"/><path d="M25 21l4 4-4 4-4-4z" fill="#d3d6e4"/></pattern>
+<pattern id="f-marble" width="100" height="100" patternUnits="userSpaceOnUse"><rect width="100" height="100" fill="#f8f2df"/><path d="M50 0L100 50L50 100L0 50Z" fill="none" stroke="#e6d6a8" stroke-width="2"/></pattern>
 </defs>`;
-  const shadow = (x, y, w, h, r = 10) => `<rect x="${x + 4}" y="${y + 6}" width="${w}" height="${h}" rx="${r}" fill="#120c18" opacity=".22"/>`;
+  const S3 = `stroke="${INK}" stroke-width="3" stroke-linejoin="round"`;
+  function bedV(W, H) {
+    return `<rect x="12" y="8" width="${W - 24}" height="${H - 16}" rx="7" fill="${FURN}" ${S3}/><rect x="19" y="15" width="${W - 38}" height="${H - 30}" rx="4" fill="${CREAM}"/>` +
+      `<rect x="25" y="21" width="${W - 50}" height="22" rx="9" fill="#ffffff" stroke="${INK}" stroke-width="2"/><rect x="19" y="54" width="${W - 38}" height="${H - 69}" rx="3" fill="${VEL}" stroke="${INK}" stroke-width="2"/><rect x="19" y="54" width="${W - 38}" height="9" fill="${CREAM}" stroke="${INK}" stroke-width="2"/>`;
+  }
   function itemSvg(it) {
-    const x = it.c * 100, y = it.r * 100, W = (it.w || 1) * 100, H = (it.h || 1) * 100;
+    const x = it.c * 100, y = it.r * 100, W = (it.w || 1) * 100, H = (it.h || 1) * 100, g = s => `<g transform="translate(${x} ${y})">${s}</g>`;
     switch (it.t) {
-      case 'armchair': return shadow(x + 12, y + 12, 76, 76, 18) +
-        `<path d="M${x + 14} ${y + 40} C${x + 14} ${y + 10} ${x + 86} ${y + 10} ${x + 86} ${y + 40}" fill="url(#i-gold)" stroke="${GOLD_D}" stroke-width="2.5"/>` +
-        `<rect x="${x + 10}" y="${y + 30}" width="18" height="56" rx="9" fill="url(#i-gold)" stroke="${GOLD_D}" stroke-width="2.5"/><rect x="${x + 72}" y="${y + 30}" width="18" height="56" rx="9" fill="url(#i-gold)" stroke="${GOLD_D}" stroke-width="2.5"/>` +
-        `<path d="M${x + 20} ${y + 38} C${x + 20} ${y + 18} ${x + 80} ${y + 18} ${x + 80} ${y + 38}Z" fill="url(#i-velvet)"/><rect x="${x + 27}" y="${y + 34}" width="46" height="52" rx="12" fill="url(#i-velvet)" stroke="${GOLD}" stroke-width="2.5"/><circle cx="${x + 50}" cy="${y + 60}" r="2.6" fill="${GOLD}"/>`;
+      case 'armchair': return g(`<rect x="24" y="12" width="52" height="40" rx="16" fill="${CREAM}" ${S3}/><rect x="13" y="40" width="15" height="40" rx="7" fill="${CREAM}" ${S3}/><rect x="72" y="40" width="15" height="40" rx="7" fill="${CREAM}" ${S3}/>` +
+        `<rect x="24" y="44" width="52" height="34" rx="8" fill="${CREAM}" ${S3}/><rect x="31" y="50" width="38" height="21" rx="6" fill="${VEL}"/><path d="M26 80v7M74 80v7" stroke="${INK}" stroke-width="4" stroke-linecap="round"/>`);
       case 'rug': {
-        let s = ''; const horiz = W >= H;
-        for (let i = 0; i < (horiz ? H : W) / 6 - 3; i++) { const o = 14 + i * 6; s += horiz ? `<path d="M${x + 3} ${y + o}h6M${x + W - 9} ${y + o}h6" stroke="#e9d9a6" stroke-width="1.6"/>` : `<path d="M${x + o} ${y + 3}v6M${x + o} ${y + H - 9}v6" stroke="#e9d9a6" stroke-width="1.6"/>`; }
-        const cx = x + W / 2, cy = y + H / 2, dx = Math.min(W, H) * .24;
-        return s + `<rect x="${x + 9}" y="${y + 9}" width="${W - 18}" height="${H - 18}" rx="3" fill="#7a1f30"/><rect x="${x + 14}" y="${y + 14}" width="${W - 28}" height="${H - 28}" rx="2" fill="none" stroke="${GOLD}" stroke-width="3"/><rect x="${x + 20}" y="${y + 20}" width="${W - 40}" height="${H - 40}" rx="2" fill="#9e2a3a"/><path d="M${cx} ${cy - dx}L${cx + dx * 1.4} ${cy}L${cx} ${cy + dx}L${cx - dx * 1.4} ${cy}Z" fill="#1d2b5c" stroke="${GOLD}" stroke-width="2"/><circle cx="${cx}" cy="${cy}" r="${dx * .32}" fill="${GOLD}"/>`;
+        const cx = W / 2, cy = H / 2, d = Math.min(W, H) * .16;
+        return g(`<rect x="10" y="10" width="${W - 20}" height="${H - 20}" rx="3" fill="#f3dbe1" stroke="${ROSE}" stroke-width="3"/><rect x="18" y="18" width="${W - 36}" height="${H - 36}" rx="2" fill="none" stroke="${ROSE}" stroke-width="2"/><path d="M${cx} ${cy - d}L${cx + d} ${cy}L${cx} ${cy + d}L${cx - d} ${cy}Z" fill="${ROSE}"/>`);
       }
-      case 'bed': {
-        const v = H >= W; let s = shadow(x + 6, y + 6, W - 12, H - 12, 6) + `<rect x="${x + 6}" y="${y + 5}" width="${W - 12}" height="${H - 10}" rx="5" fill="url(#i-wood)" stroke="#3a2416" stroke-width="2.5"/>`;
-        if (v) s += `<rect x="${x + 12}" y="${y + 14}" width="${W - 24}" height="${H - 26}" rx="4" fill="#fbfaf6"/><rect x="${x + 18}" y="${y + 20}" width="${W - 36}" height="24" rx="8" fill="#ffffff" stroke="#c9c4d4" stroke-width="2"/><rect x="${x + 12}" y="${y + 54}" width="${W - 24}" height="${H - 66}" rx="4" fill="url(#i-cover)"/><rect x="${x + 16}" y="${y + 58}" width="${W - 32}" height="${H - 74}" rx="3" fill="none" stroke="${GOLD}" stroke-width="2"/><path d="M${x + 8} ${y + 10} H${x + W - 8}" stroke="#9e2a3a" stroke-width="7" opacity=".85"/>`;
-        else s += `<rect x="${x + 14}" y="${y + 12}" width="${W - 26}" height="${H - 24}" rx="4" fill="#fbfaf6"/><rect x="${x + 20}" y="${y + 18}" width="24" height="${H - 36}" rx="8" fill="#ffffff" stroke="#c9c4d4" stroke-width="2"/><rect x="${x + 54}" y="${y + 12}" width="${W - 66}" height="${H - 24}" rx="4" fill="url(#i-cover)"/><rect x="${x + 58}" y="${y + 16}" width="${W - 74}" height="${H - 32}" rx="3" fill="none" stroke="${GOLD}" stroke-width="2"/><path d="M${x + 10} ${y + 8} V${y + H - 8}" stroke="#9e2a3a" stroke-width="7" opacity=".85"/>`;
-        return s + [[x + 8, y + 8], [x + W - 8, y + 8], [x + 8, y + H - 8], [x + W - 8, y + H - 8]].map(([a, b]) => `<circle cx="${a}" cy="${b}" r="5.5" fill="url(#i-gold)" stroke="${GOLD_D}" stroke-width="1.5"/>`).join('');
-      }
+      case 'bed': return W > H ? `<g transform="translate(${x} ${y + H}) rotate(-90)">${bedV(H, W)}</g>` : g(bedV(W, H));
       case 'table': {
-        const cx = x + W / 2, cy = y + H / 2;
-        let s = shadow(x + 10, y + 10, W - 20, H - 20, 8) + `<rect x="${x + 10}" y="${y + 10}" width="${W - 20}" height="${H - 20}" rx="8" fill="url(#i-gold)" stroke="${GOLD_D}" stroke-width="2.5"/><rect x="${x + 16}" y="${y + 16}" width="${W - 32}" height="${H - 32}" rx="5" fill="url(#i-marble)"/><path d="M${x + 22} ${y + 30} q${(W - 44) / 3} 10 ${(W - 44) * .66} -2 M${x + 30} ${y + H - 26} q${(W - 60) / 2} -8 ${W - 60} 4" stroke="#c9c6c0" stroke-width="1.4" fill="none"/>`;
-        if ((it.r + it.c) % 2) s += [-10, 0, 10].map(d => `<circle cx="${cx + d}" cy="${cy}" r="4.5" fill="#fbf6e6" stroke="${GOLD_D}" stroke-width="1.2"/><circle cx="${cx + d}" cy="${cy}" r="1.6" fill="#f2a43a"/>`).join('') + `<path d="M${cx - 12} ${cy + 7} H${cx + 12}" stroke="${GOLD}" stroke-width="2.5"/>`;
-        else s += `<rect x="${cx - 13}" y="${cy - 9}" width="17" height="21" rx="1.5" fill="#fbf8ef" stroke="#a89a7a" stroke-width="1" transform="rotate(-8 ${cx} ${cy})"/><circle cx="${cx + 10}" cy="${cy + 4}" r="4.5" fill="#1c1c24"/><path d="M${cx + 10} ${cy + 3} L${cx + 20} ${cy - 13}" stroke="#f4f1ea" stroke-width="2"/>`;
-        return s;
+        const cx = W / 2, cy = (H - 22) / 2 + 6;
+        let s = `<path d="M18 ${H - 26}v14M${W - 18} ${H - 26}v14" stroke="${INK}" stroke-width="5" stroke-linecap="round"/><rect x="9" y="16" width="${W - 18}" height="${H - 40}" rx="5" fill="${FURN}" ${S3}/><rect x="16" y="23" width="${W - 32}" height="${H - 54}" rx="3" fill="${FURN2}"/>`;
+        s += (it.r + it.c) % 2 ? `<circle cx="${cx}" cy="${cy}" r="9" fill="${CREAM}" stroke="${INK}" stroke-width="2"/><path d="M${cx} ${cy - 2}q-3 -6 0 -11q3 5 0 11z" fill="${ORANGE}"/>`
+          : `<rect x="${cx - 11}" y="${cy - 13}" width="22" height="26" rx="2" fill="#ffffff" stroke="${INK}" stroke-width="2" transform="rotate(-10 ${cx} ${cy})"/><path d="M${cx - 6} ${cy - 5}h11M${cx - 6} ${cy + 1}h11" stroke="${FURN2}" stroke-width="2" transform="rotate(-10 ${cx} ${cy})"/>`;
+        return g(s);
       }
-      case 'tv': return shadow(x + 10, y + 14, 80, 74, 6) +
-        `<rect x="${x + 10}" y="${y + 14}" width="80" height="74" rx="5" fill="url(#i-marble)" stroke="#8a8680" stroke-width="2.5"/><rect x="${x + 6}" y="${y + 10}" width="88" height="12" rx="3" fill="url(#i-marble)" stroke="#8a8680" stroke-width="2.5"/><path d="M${x + 26} ${y + 88} V${y + 44} Q${x + 50} ${y + 28} ${x + 74} ${y + 44} V${y + 88}Z" fill="#241a1a"/><path d="M${x + 36} ${y + 86} Q${x + 34} ${y + 66} ${x + 44} ${y + 58} Q${x + 44} ${y + 70} ${x + 50} ${y + 72} Q${x + 50} ${y + 56} ${x + 58} ${y + 50} Q${x + 58} ${y + 66} ${x + 66} ${y + 72} Q${x + 68} ${y + 80} ${x + 64} ${y + 86}Z" fill="url(#i-fire)"/><path d="M${x + 10} ${y + 22} H${x + 90}" stroke="${GOLD}" stroke-width="2"/>`;
-      case 'plant': {
-        const cx = x + 50, cy = y + 50;
-        let s = `<rect x="${cx - 30}" y="${cy - 30}" width="60" height="60" rx="6" fill="url(#i-wood)" stroke="#3a2416" stroke-width="2.5"/><path d="M${cx - 30} ${cy - 12} H${cx + 30} M${cx - 30} ${cy + 12} H${cx + 30}" stroke="#2a2a30" stroke-width="2.5"/><circle cx="${cx + 3}" cy="${cy + 5}" r="33" fill="#120c18" opacity=".18"/><circle cx="${cx}" cy="${cy}" r="33" fill="url(#i-crown)" stroke="#24481f" stroke-width="2"/>`;
-        [[-14, -12, 11], [12, -14, 12], [16, 10, 11], [-12, 14, 12], [0, 0, 12]].forEach(([dx, dy, r]) => s += `<circle cx="${cx + dx}" cy="${cy + dy}" r="${r}" fill="#4f8f48" opacity=".75"/>`);
-        [[-16, -4], [8, -18], [18, 4], [-4, 18], [4, -2], [-20, 12], [14, 18]].forEach(([dx, dy]) => s += `<circle cx="${cx + dx}" cy="${cy + dy}" r="4.2" fill="#f29a2e" stroke="#b8641c" stroke-width="1"/>`);
-        return s;
-      }
+      case 'tv': return g(`<rect x="12" y="18" width="76" height="70" rx="4" fill="#e7e3dc" ${S3}/><rect x="6" y="12" width="88" height="11" rx="4" fill="${FURN2}" ${S3}/><path d="M30 88V54q20 -18 40 0V88Z" fill="${INK}"/><path d="M38 86q-4 -14 7 -22q-1 9 5 11q0 -12 9 -18q2 14 5 20q2 6 -1 9Z" fill="${ORANGE}"/><path d="M45 86q0 -8 5 -12q4 5 4 12Z" fill="#ffd36b"/>`);
+      case 'plant': return g(`<path d="M29 58H71L66 90H34Z" fill="${WOOD}" ${S3}/><path d="M31 70H69M32.5 80H67.5" stroke="${INK}" stroke-width="2.5"/><path d="M48 58V44h4V58Z" fill="${INK}"/>` +
+        `<circle cx="50" cy="34" r="25" fill="${GREEN}" ${S3}/><circle cx="41" cy="27" r="9" fill="#7cbb66"/>` + [[38, 40], [56, 24], [60, 42]].map(([a, b]) => `<circle cx="${a}" cy="${b}" r="4.5" fill="${ORANGE}" stroke="${INK}" stroke-width="1.5"/>`).join(''));
       case 'shelf': {
-        let s = shadow(x + 10, y + 8, 80, 84, 4) + `<rect x="${x + 10}" y="${y + 8}" width="80" height="84" rx="4" fill="url(#i-wood)" stroke="#3a2416" stroke-width="2.5"/><path d="M${x + 10} ${y + 14} H${x + 90}" stroke="${GOLD}" stroke-width="3"/>`;
-        const cols = ['#9e2a3a', '#1d2b5c', '#d9b45a', '#3e6a4a', '#7a5a8a', '#e6dccb'];
-        for (let row = 0; row < 3; row++) { const sy = y + 20 + row * 24; s += `<rect x="${x + 16}" y="${sy}" width="68" height="20" fill="#2a1a12"/>`; for (let b = 0; b < 8; b++) if ((b * 3 + row) % 5) s += `<rect x="${x + 18 + b * 8}" y="${sy + 3 + ((b + row) % 3)}" width="6" height="${17 - ((b + row) % 3)}" fill="${cols[(b + row * 2) % cols.length]}"/>`; }
-        return s;
+        let s = `<rect x="12" y="8" width="76" height="84" rx="3" fill="${FURN}" ${S3}/>`;
+        const cols = [ROSE, VEL, GLD, CREAM, GREEN];
+        for (let row = 0; row < 3; row++) {
+          const sy = 14 + row * 26; let bx = 18;
+          for (let b = 0; b < 5; b++) { const bw = 10 + ((b + row) % 2) * 2, bh = 16 + ((b + row) % 3) * 2; s += `<rect x="${bx}" y="${sy + 22 - bh}" width="${bw}" height="${bh}" fill="${cols[(b + row * 2) % 5]}" stroke="${INK}" stroke-width="1.5"/>`; bx += bw + 1.5; }
+          s += `<path d="M14 ${sy + 23}h72" stroke="${INK}" stroke-width="3"/>`;
+        }
+        return g(s);
       }
-      case 'box': return shadow(x + 12, y + 16, 76, 68, 6) +
-        `<rect x="${x + 12}" y="${y + 16}" width="76" height="68" rx="6" fill="url(#i-wood)" stroke="#3a2416" stroke-width="2.5"/><path d="M${x + 30} ${y + 16} V${y + 84} M${x + 70} ${y + 16} V${y + 84}" stroke="#3a3a44" stroke-width="5"/><path d="M${x + 12} ${y + 50} H${x + 88}" stroke="#2a1a12" stroke-width="1.5"/><rect x="${x + 44}" y="${y + 44}" width="12" height="14" rx="2" fill="url(#i-gold)" stroke="${GOLD_D}" stroke-width="1.2"/><circle cx="${x + 50}" cy="${y + 50}" r="1.8" fill="#2a1a12"/>`;
+      case 'box': return g(`<rect x="13" y="30" width="74" height="54" rx="5" fill="${WOOD}" ${S3}/><path d="M13 48h74" stroke="${INK}" stroke-width="3"/><path d="M30 30v54M70 30v54" stroke="${INK}" stroke-width="4" opacity=".55"/><rect x="43" y="42" width="14" height="14" rx="3" fill="${GLD}" stroke="${INK}" stroke-width="2"/>`);
     }
     return '';
   }
+  // окно — светлая вставка в стене, без штор и бликов
+  const ROT = { n: 0, e: 90, s: 180, w: 270 };
   function windowSvg(w) {
-    const x = w.c * 100, y = w.r * 100, hz = w.s === 'n' || w.s === 's', base = hz ? (w.s === 'n' ? y : y + 100) : (w.s === 'w' ? x : x + 100);
-    const r = hz ? { x: x + 14, y: base - 10, w: 72, h: 20 } : { x: base - 10, y: y + 14, w: 20, h: 72 };
-    const mull = hz ? `M${x + 50} ${base - 10}v20M${x + 14} ${base}h72` : `M${base - 10} ${y + 50}h20M${base} ${y + 14}v72`;
-    return `<rect x="${r.x}" y="${r.y}" width="${r.w}" height="${r.h}" rx="3" fill="url(#i-glass)" stroke="${GOLD}" stroke-width="4"/><path d="${mull}" stroke="#ffffff" stroke-width="2.4"/>`;
+    const x = w.c * 100, y = w.r * 100;
+    return `<g transform="translate(${x} ${y}) rotate(${ROT[w.s]} 50 50)"><rect x="22" y="-7" width="56" height="14" rx="2" fill="#bfe3f2" stroke="${INK}" stroke-width="2.5"/><path d="M50 -7v14" stroke="#ffffff" stroke-width="3"/><path d="M24 -1h52" stroke="#ffffff" stroke-width="1.5" opacity=".8"/></g>`;
+  }
+  function wallsSvg(d, N) {
+    return `<path d="${d}" stroke="${INK}" stroke-width="10" stroke-linecap="square" fill="none"/>`;
+  }
+  // тихие подписи — только у предметов, которые легко спутать
+  const LABEL = { table: 'стол', shelf: 'шкаф', plant: 'кадка' };
+  function labelSvg(it) {
+    const t = LABEL[it.t]; if (!t) return '';
+    const x = it.c * 100 + (it.w || 1) * 50, y = it.r * 100 + (it.h || 1) * 100 - 4, w = t.length * 8.4 + 12;
+    return `<g class="il"><rect x="${x - w / 2}" y="${y - 15}" width="${w}" height="16" rx="8" fill="#ffffff" stroke="${INK}" stroke-width="1.5"/><text x="${x}" y="${y - 3}" text-anchor="middle" font-family="Inter, Arial, sans-serif" font-size="11.5" font-weight="700" fill="${INK}">${t}</text></g>`;
   }
   function floorFill(kind) { return `url(#f-${kind || 'parquet'})`; }
+  // весь план главы: полы, сетка, мебель, стены, окна, подписи
+  function board(L) {
+    const N = L.n; let s = DEFS, grid = '', walls = '';
+    for (let r = 0; r < N; r++) for (let c = 0; c < N; c++) {
+      const rm = L.rooms[r][c], X = c * 100, Y = r * 100;
+      s += `<rect x="${X}" y="${Y}" width="100" height="100" fill="${floorFill(L.roomNames[rm].floor)}"/>`;
+      if (r === 0 || L.rooms[r - 1][c] !== rm) walls += `M${X} ${Y}h100`;
+      if (c === 0 || L.rooms[r][c - 1] !== rm) walls += `M${X} ${Y}v100`;
+      if (r === N - 1) walls += `M${X} ${Y + 100}h100`;
+      if (c === N - 1) walls += `M${X + 100} ${Y}v100`;
+    }
+    for (let i = 1; i < N; i++) grid += `M${i * 100} 0v${N * 100}M0 ${i * 100}h${N * 100}`;
+    s += `<path d="${grid}" stroke="${INK}" stroke-opacity=".16" stroke-width="1.5"/>`;
+    L.items.forEach(it => s += itemSvg(it));
+    s += wallsSvg(walls, N);
+    L.windows.forEach(w => s += windowSvg(w));
+    L.items.forEach(it => s += labelSvg(it));
+    return s;
+  }
   function iconSvg(t) {
-    if (t === 'window') return `<svg viewBox="0 0 100 100" aria-hidden="true">${DEFS}<rect width="100" height="100" fill="url(#f-parquet)"/><path d="M0 50h100" stroke="${NAVY}" stroke-width="8"/>${windowSvg({ r: -.5, c: 0, s: 's' })}</svg>`;
+    if (t === 'window') return `<svg viewBox="0 -20 100 100" aria-hidden="true">${DEFS}<rect y="-20" width="100" height="100" fill="url(#f-parquet)"/><path d="M0 0h100" stroke="${INK}" stroke-width="10"/>${windowSvg({ r: 0, c: 0, s: 'n' })}</svg>`;
     if (t === 'floor') return `<svg viewBox="0 0 100 100" aria-hidden="true">${DEFS}<rect width="100" height="100" fill="url(#f-parquet)"/></svg>`;
     return `<svg viewBox="0 0 100 100" aria-hidden="true">${DEFS}<rect width="100" height="100" fill="url(#f-parquet)"/>${itemSvg({ t, r: 0, c: 0 })}</svg>`;
   }
-  return { portrait, itemSvg, windowSvg, iconSvg, floorFill, DEFS, FLOOR, mix };
+  return { portrait, itemSvg, windowSvg, wallsSvg, labelSvg, board, iconSvg, floorFill, DEFS, FLOOR, mix };
 })();
+
+
 
 </script>
 <script>
 {
-const CAST={"minikh":{"name":"Миних","gen":"Миниха","ins":"Минихом","tag":"Ми","g":"m","role":"фельдмаршал","age":2,"face":"long","hair":"wigM","hairCol":"#efece6","eye":"#4a6a8a","nose":"long","costume":"uniform","coat":"#2f5a3a","facing":"#b03030","sash":"#3d6fb5","star":1},"manshteyn":{"name":"Манштейн","gen":"Манштейна","ins":"Манштейном","tag":"Ма","g":"m","role":"адъютант Миниха","age":0,"face":"oval","hair":"natural","hairCol":"#6a4a2a","eye":"#4a5a6a","nose":"straight","costume":"uniform","coat":"#2f5a3a","facing":"#b03030","hat":1},"annaL":{"name":"Анна Леопольдовна","gen":"Анны Леопольдовны","ins":"Анной Леопольдовной","tag":"АЛ","g":"f","role":"мать императора","age":0,"face":"oval","hair":"darkF","hairCol":"#3a2a20","eye":"#3a2a20","nose":"straight","costume":"dress","coat":"#d9a3b5","pearls":1},"biron":{"name":"Бирон","gen":"Бирона","ins":"Бироном","tag":"Би","g":"m","role":"регент","age":2,"face":"broad","hair":"wigM","hairCol":"#e8e4dc","eye":"#5a4a3a","nose":"straight","costume":"regent","coat":"#7a2430","ermine":1,"sash":"#3d6fb5","star":1,"chin":1},"elizaveta":{"name":"Елизавета Петровна","gen":"Елизаветы Петровны","ins":"Елизаветой Петровной","tag":"Ел","g":"f","role":"цесаревна","age":1,"face":"round","hair":"blondF","hairCol":"#e3c48c","eye":"#4a7ab5","nose":"straight","costume":"cuirass","coat":"#c9ced8","sash":"#3d6fb5","cheeks":1},"lestok":{"name":"Лесток","gen":"Лестока","ins":"Лестоком","tag":"Ле","g":"m","role":"лейб-медик","age":1,"face":"round","hair":"wigM","hairCol":"#e9e6e0","eye":"#5a4a3a","nose":"snub","costume":"doctor","coat":"#2a2a34"},"shetardi":{"name":"Шетарди","gen":"Шетарди","ins":"Шетарди","tag":"Ше","g":"m","role":"французский посол","age":1,"face":"oval","hair":"wigM","hairCol":"#f0ede6","eye":"#3a5a7a","nose":"straight","costume":"court","coat":"#7ea0c8","jabot":1,"mouche":1},"vorontsov":{"name":"Михаил Воронцов","gen":"Михаила Воронцова","ins":"Михаилом Воронцовым","tag":"Во","g":"m","role":"камер-юнкер","age":0,"face":"long","hair":"wigM","hairCol":"#e6e2da","eye":"#5a6a5a","nose":"long","costume":"court","coat":"#3e6a4a"},"arazum":{"name":"Алексей Разумовский","gen":"Алексея Разумовского","ins":"Алексеем Разумовским","tag":"АР","g":"m","role":"фаворит цесаревны","age":0,"face":"oval","hair":"natural","hairCol":"#2a1e18","eye":"#2a1e18","nose":"straight","costume":"court","coat":"#8a2a3a","brows":1},"aorlov":{"name":"Алексей Орлов","gen":"Алексея Орлова","ins":"Алексеем Орловым","tag":"АО","g":"m","role":"гвардеец","age":0,"face":"broad","hair":"natural","hairCol":"#5a3a22","eye":"#4a3a2a","nose":"straight","costume":"uniform","coat":"#2f5a3a","facing":"#b03030","scar":1},"gorlov":{"name":"Григорий Орлов","gen":"Григория Орлова","ins":"Григорием Орловым","tag":"ГО","g":"m","role":"гвардейский офицер","age":0,"face":"oval","hair":"wigM","hairCol":"#ece8e0","eye":"#5a4a3a","nose":"straight","costume":"uniform","coat":"#2f5a3a","facing":"#b03030","smile":1},"ekaterina":{"name":"Екатерина II","gen":"Екатерины II","ins":"Екатериной II","tag":"Ек","g":"f","role":"императрица","age":1,"face":"round","hair":"wigF","hairCol":"#ece8e0","eye":"#4a7ab5","nose":"straight","costume":"dress","coat":"#f0ece2","sash":"#3d6fb5","star":1,"crown":"crown"},"dashkova":{"name":"Екатерина Дашкова","gen":"Екатерины Дашковой","ins":"Екатериной Дашковой","tag":"Да","g":"f","role":"княгиня","age":0,"face":"oval","hair":"darkF","hairCol":"#4a3226","eye":"#5a4030","nose":"straight","costume":"uniform","coat":"#2f5a3a","facing":"#b03030"},"panin":{"name":"Никита Панин","gen":"Никиты Панина","ins":"Никитой Паниным","tag":"Пн","g":"m","role":"воспитатель наследника","age":2,"face":"round","hair":"wigBig","hairCol":"#f2efea","eye":"#5a5a6a","nose":"snub","costume":"court","coat":"#6a4a2a","chin":1,"star":1},"krazum":{"name":"Кирилл Разумовский","gen":"Кирилла Разумовского","ins":"Кириллом Разумовским","tag":"КР","g":"m","role":"гетман","age":1,"face":"long","hair":"natural","hairCol":"#2a1e18","eye":"#3a2a20","nose":"straight","costume":"court","coat":"#2f4a8a","sash":"#3d6fb5","brows":1},"baryat":{"name":"Фёдор Барятинский","gen":"Фёдора Барятинского","ins":"Фёдором Барятинским","tag":"Ба","g":"m","role":"князь, гвардеец","age":0,"face":"oval","hair":"wigM","hairCol":"#e6e2da","eye":"#4a5a6a","nose":"hook","costume":"uniform","coat":"#2f5a3a","facing":"#b03030"},"petr3":{"name":"Пётр III","gen":"Петра III","ins":"Петром III","tag":"П3","g":"m","role":"император","age":0,"face":"long","hair":"wigM","hairCol":"#ece8e0","eye":"#5a7aa0","nose":"long","costume":"uniform","coat":"#2a3a6a","facing":"#d8c27a","sash":"#3d6fb5","star":1},"palen":{"name":"Пётр Пален","gen":"Петра Палена","ins":"Петром Паленом","tag":"Пл","g":"m","role":"военный губернатор","age":2,"face":"long","hair":"wigM","hairCol":"#efece6","eye":"#4a5a6a","nose":"long","costume":"uniform","coat":"#2f5a3a","facing":"#b03030","star":1},"pzubov":{"name":"Платон Зубов","gen":"Платона Зубова","ins":"Платоном Зубовым","tag":"ПЗ","g":"m","role":"князь","age":0,"face":"oval","hair":"wigM","hairCol":"#ece8e0","eye":"#3a4a6a","nose":"straight","costume":"court","coat":"#9fbad8","sash":"#3d6fb5","star":1,"smile":1},"nzubov":{"name":"Николай Зубов","gen":"Николая Зубова","ins":"Николаем Зубовым","tag":"НЗ","g":"m","role":"генерал","age":1,"face":"broad","hair":"natural","hairCol":"#7a5a3a","eye":"#4a3a2a","nose":"straight","costume":"uniform","coat":"#2f5a3a","facing":"#b03030","chin":1},"bennigsen":{"name":"Леонтий Беннигсен","gen":"Леонтия Беннигсена","ins":"Леонтием Беннигсеном","tag":"Бе","g":"m","role":"генерал","age":2,"face":"long","hair":"wigM","hairCol":"#e6e2da","eye":"#5a6a7a","nose":"hook","costume":"uniform","coat":"#2e3a52","facing":"#e8e2d0"},"yashvil":{"name":"Владимир Яшвиль","gen":"Владимира Яшвиля","ins":"Владимиром Яшвилем","tag":"Яш","g":"m","role":"князь, артиллерист","age":0,"face":"oval","hair":"natural","hairCol":"#1e1612","eye":"#2a1e18","nose":"hook","costume":"uniform","coat":"#2a2a2e","facing":"#b03030","brows":1},"talyzin":{"name":"Пётр Талызин","gen":"Петра Талызина","ins":"Петром Талызиным","tag":"Та","g":"m","role":"генерал","age":1,"face":"oval","hair":"wigM","hairCol":"#e9e6e0","eye":"#4a5a6a","nose":"straight","costume":"uniform","coat":"#2f5a3a","facing":"#b03030","hat":1},"mariaf":{"name":"Мария Фёдоровна","gen":"Марии Фёдоровны","ins":"Марией Фёдоровной","tag":"МФ","g":"f","role":"императрица","age":1,"face":"round","hair":"wigF","hairCol":"#efe9dd","eye":"#5a8ab5","nose":"straight","costume":"dress","coat":"#9fb6d8","crown":"diadem","pearls":1},"gagarina":{"name":"Анна Гагарина","gen":"Анны Гагариной","ins":"Анной Гагариной","tag":"Га","g":"f","role":"княгиня","age":0,"face":"oval","hair":"darkF","hairCol":"#1e1612","eye":"#2a1e18","nose":"straight","costume":"dress","coat":"#b8404e","earrings":1},"pavel":{"name":"Павел I","gen":"Павла I","ins":"Павлом I","tag":"П1","g":"m","role":"император","age":1,"face":"broad","hair":"wigM","hairCol":"#ece8e0","eye":"#4a6a8a","nose":"snub","costume":"uniform","coat":"#24402e","facing":"#b03030","sash":"#3d6fb5","star":1,"maltese":1}};
-const LEVELS=[{"id":"y1740","n":4,"year":"1740","title":"Летний дворец","name":"Ночь регента","date":"ночь на 9 ноября 1740 года","intro":"Гвардейцы вошли в Летний дворец. Регента Бирона арестовали — но кто был с ним наедине?","history":"В ноябре 1740 года фельдмаршал Миних сверг регента Бирона, правившего от имени младенца-императора Ивана VI. Арестовывать Бирона ночью в его спальне Миних отправил своего адъютанта Христофора Манштейна с гренадерами. Правительницей стала мать императора, Анна Леопольдовна.","verdict":"Манштейн с гренадерами вошёл в опочивальню и арестовал регента. Власть перешла к Анне Леопольдовне.","victimWord":"Арестован","easy":true,"rooms":["AABB","AABB","AAAB","AAAB"],"roomNames":{"A":{"name":"Караульная","loc":"в караульной","label":[0,1],"floor":"stone"},"B":{"name":"Опочивальня","loc":"в опочивальне","label":[2,3],"floor":"parquet"}},"items":[{"t":"table","r":0,"c":0},{"t":"rug","r":1,"c":0,"w":2},{"t":"armchair","r":2,"c":1},{"t":"plant","r":3,"c":2},{"t":"bed","r":0,"c":3,"h":2},{"t":"box","r":3,"c":3}],"windows":[{"r":0,"c":2,"s":"n"},{"r":2,"c":3,"s":"e"}],"people":[{"id":"minikh","victim":false,"role":"фельдмаршал","clues":[{"k":"south","of":"annaL"},{"k":"east","of":"annaL"}]},{"id":"manshteyn","victim":false,"role":"адъютант Миниха","clues":[{"k":"item","t":"bed"},{"k":"row","v":0}]},{"id":"annaL","victim":false,"role":"мать императора","clues":[{"k":"rowIs","v":2}]},{"id":"biron","victim":true,"role":"регент","clues":[]}],"global":[{"k":"noEmptyRooms"}],"solution":{"minikh":[3,1],"manshteyn":[0,3],"annaL":[2,0],"biron":[1,2]},"killer":"manshteyn","order":["minikh","manshteyn","annaL","biron"],"rounds":2},{"id":"y1741","n":6,"year":"1741","title":"Зимний дворец","name":"«Сестрица, пора вставать!»","date":"ночь на 25 ноября 1741 года","intro":"Цесаревна Елизавета с гренадерами вошла в Зимний дворец. Кто разбудил правительницу?","history":"В ночь на 25 ноября 1741 года Елизавета Петровна с ротой гренадеров Преображенского полка заняла Зимний дворец. Переворот готовили лейб-медик Лесток и её приближённые; французский посол Шетарди, по слухам, помогал деньгами. Правительницу Анну Леопольдовну, по преданию, разбудила сама Елизавета.","verdict":"«Сестрица, пора вставать!» — по преданию, так Елизавета разбудила Анну Леопольдовну.","victimWord":"Свергнута","easy":true,"rooms":["AAABBB","AAABBB","CCAABB","CCAADD","CCDDDD","CCDDDD"],"roomNames":{"A":{"name":"Аванзал","loc":"в аванзале","label":[0,0],"floor":"checker"},"B":{"name":"Кабинет","loc":"в кабинете","label":[0,4],"floor":"parquet"},"C":{"name":"Караульная","loc":"в караульной","label":[2,0],"floor":"stone"},"D":{"name":"Опочивальня","loc":"в опочивальне","label":[3,4],"floor":"parquet2"}},"items":[{"t":"table","r":0,"c":1},{"t":"rug","r":1,"c":1,"w":2},{"t":"armchair","r":1,"c":0},{"t":"armchair","r":3,"c":3},{"t":"plant","r":3,"c":2},{"t":"table","r":1,"c":3,"w":2},{"t":"shelf","r":0,"c":5},{"t":"tv","r":2,"c":5},{"t":"armchair","r":0,"c":3},{"t":"table","r":3,"c":0,"h":2},{"t":"box","r":5,"c":1},{"t":"rug","r":4,"c":3,"w":2,"h":2},{"t":"bed","r":4,"c":5,"h":2},{"t":"plant","r":3,"c":5},{"t":"armchair","r":5,"c":2}],"windows":[{"r":0,"c":0,"s":"n"},{"r":5,"c":4,"s":"s"},{"r":4,"c":0,"s":"w"}],"people":[{"id":"elizaveta","victim":false,"role":"цесаревна","clues":[{"k":"only","t":"armchair"}]},{"id":"lestok","victim":false,"role":"лейб-медик","clues":[{"k":"roomWith","t":"table"}]},{"id":"shetardi","victim":false,"role":"французский посол","clues":[{"k":"east","of":"elizaveta"},{"k":"alone","with":"vorontsov","room":"A"}]},{"id":"vorontsov","victim":false,"role":"камер-юнкер","clues":[{"k":"adj","t":"armchair"}]},{"id":"arazum","victim":false,"role":"фаворит цесаревны","clues":[{"k":"west","of":"elizaveta"},{"k":"rowIs","v":3}]},{"id":"annaL","victim":true,"role":"правительница","clues":[]}],"global":[],"solution":{"elizaveta":[5,2],"lestok":[1,5],"shetardi":[2,3],"vorontsov":[0,0],"arazum":[3,1],"annaL":[4,4]},"killer":"elizaveta","order":["elizaveta","arazum","lestok","shetardi","vorontsov","annaL"],"rounds":3},{"id":"y1762","n":8,"year":"1762","title":"Ропша","name":"Отречение","date":"июль 1762 года","intro":"Отрёкшегося Петра III увезли в Ропшу под охраной. Кто был с ним наедине?","history":"28 июня 1762 года гвардия провозгласила императрицей Екатерину II; переворот готовили братья Орловы, Никита Панин, Кирилл Разумовский и княгиня Дашкова. Пётр III отрёкся и был отправлен в Ропшу под охраной Алексея Орлова, где через несколько дней умер.","verdict":"Петра III в Ропше охранял Алексей Орлов. Обстоятельства смерти императора спорны до сих пор.","victimWord":"Под стражей","easy":false,"rooms":["AAABBCCC","AAABBCCC","AAABBCCC","DDABBEEE","DDDDFEEE","DDDDFFFF","GGDDFFFF","GGDDFFFF"],"roomNames":{"A":{"name":"Гостиная","loc":"в гостиной","label":[0,1],"floor":"parquet"},"B":{"name":"Вестибюль","loc":"в вестибюле","label":[3,3],"floor":"checker"},"C":{"name":"Опочивальня","loc":"в опочивальне","label":[1,6],"floor":"parquet2"},"D":{"name":"Столовая","loc":"в столовой","label":[5,1],"floor":"oak"},"E":{"name":"Кабинет","loc":"в кабинете","label":[4,6],"floor":"parquet"},"F":{"name":"Караульная","loc":"в караульной","label":[5,7],"floor":"stone"},"G":{"name":"Гардероб","loc":"в гардеробе","label":[6,0],"floor":"oak"}},"items":[{"t":"armchair","r":0,"c":0},{"t":"tv","r":0,"c":2},{"t":"rug","r":1,"c":0,"w":2},{"t":"table","r":2,"c":1},{"t":"plant","r":3,"c":2},{"t":"shelf","r":0,"c":3},{"t":"rug","r":1,"c":3,"h":2},{"t":"box","r":3,"c":4},{"t":"bed","r":0,"c":6,"w":2},{"t":"armchair","r":2,"c":7},{"t":"plant","r":2,"c":5},{"t":"table","r":4,"c":1,"w":2},{"t":"shelf","r":3,"c":0},{"t":"plant","r":7,"c":3},{"t":"table","r":3,"c":6,"w":2},{"t":"armchair","r":4,"c":7},{"t":"tv","r":4,"c":5},{"t":"box","r":7,"c":7},{"t":"table","r":5,"c":5,"w":2},{"t":"rug","r":6,"c":4,"h":2},{"t":"armchair","r":6,"c":7},{"t":"rug","r":7,"c":0,"w":2},{"t":"box","r":6,"c":1}],"windows":[{"r":0,"c":5,"s":"n"},{"r":3,"c":7,"s":"e"},{"r":7,"c":6,"s":"s"},{"r":2,"c":2,"s":"e"}],"people":[{"id":"aorlov","victim":false,"role":"гвардеец","clues":[{"k":"col","v":0}]},{"id":"gorlov","victim":false,"role":"гвардейский офицер","clues":[{"k":"roomWith","t":"tv"},{"k":"south","of":"baryat"}]},{"id":"ekaterina","victim":false,"role":"императрица","clues":[{"k":"north","of":"dashkova"}]},{"id":"dashkova","victim":false,"role":"княгиня","clues":[{"k":"mateCount","g":"f","n":1},{"k":"sameRoom","with":"panin"}]},{"id":"panin","victim":false,"role":"воспитатель наследника","clues":[{"k":"colIs","v":4},{"k":"rowIs","v":6}]},{"id":"krazum","victim":false,"role":"гетман","clues":[{"k":"adj","t":"bed"}]},{"id":"baryat","victim":false,"role":"князь, гвардеец","clues":[{"k":"colIs","v":3}]},{"id":"petr3","victim":true,"role":"император","clues":[]}],"global":[],"solution":{"aorlov":[4,0],"gorlov":[2,2],"ekaterina":[5,7],"dashkova":[7,6],"panin":[6,4],"krazum":[0,5],"baryat":[1,3],"petr3":[3,1]},"killer":"aorlov","order":["panin","ekaterina","gorlov","baryat","aorlov","dashkova","krazum","petr3"],"rounds":5},{"id":"y1801","n":9,"year":"1801","title":"Михайловский замок","name":"Последняя ночь императора","date":"ночь на 12 марта 1801 года","intro":"Заговорщики поднялись к спальне императора. Кто остался с Павлом наедине?","history":"В ночь на 12 марта 1801 года группа офицеров во главе с Паленом и Беннигсеном проникла в спальню Павла I в Михайловском замке. Император был убит; по большинству рассказов, первым ударил Николай Зубов. На престол взошёл Александр I.","verdict":"По большинству рассказов, первым ударил императора Николай Зубов.","victimWord":"Убит","easy":false,"rooms":["AAAABBCCC","AAAABBCCC","AADDBBCCC","EEDDBBFFF","EEDDDDFFF","EEEEDDFFF","GGGEHHHHI","GGGEHHHHI","GGGGHHHHI"],"roomNames":{"A":{"name":"Библиотека","loc":"в библиотеке","label":[0,2],"floor":"parquet"},"B":{"name":"Галерея","loc":"в галерее","label":[3,5],"floor":"checker"},"C":{"name":"Опочивальня","loc":"в опочивальне","label":[2,7],"floor":"parquet2"},"D":{"name":"Тронный зал","loc":"в тронном зале","label":[5,4],"floor":"marble"},"E":{"name":"Покои императрицы","loc":"в покоях императрицы","label":[3,0],"floor":"parquet2"},"F":{"name":"Овальный салон","loc":"в овальном салоне","label":[3,7],"floor":"oak"},"G":{"name":"Столовая","loc":"в столовой","label":[8,1],"floor":"oak"},"H":{"name":"Караульня","loc":"в караульне","label":[8,6],"floor":"stone"},"I":{"name":"Лестница","loc":"на потайной лестнице","label":[7,8],"floor":"stone"}},"items":[{"t":"shelf","r":0,"c":0},{"t":"shelf","r":0,"c":1},{"t":"armchair","r":0,"c":3},{"t":"rug","r":1,"c":2,"w":2},{"t":"table","r":2,"c":0},{"t":"plant","r":0,"c":5},{"t":"rug","r":1,"c":4,"w":2,"h":2},{"t":"box","r":3,"c":4},{"t":"tv","r":0,"c":6},{"t":"bed","r":0,"c":7,"w":2},{"t":"armchair","r":2,"c":8},{"t":"plant","r":2,"c":6},{"t":"plant","r":2,"c":2},{"t":"rug","r":3,"c":2,"w":2,"h":2},{"t":"armchair","r":4,"c":5},{"t":"box","r":5,"c":5},{"t":"tv","r":3,"c":0},{"t":"armchair","r":4,"c":1},{"t":"rug","r":5,"c":1,"w":2},{"t":"plant","r":7,"c":3},{"t":"table","r":3,"c":7,"w":2},{"t":"armchair","r":4,"c":6},{"t":"rug","r":5,"c":7,"w":2},{"t":"table","r":6,"c":1,"h":2},{"t":"armchair","r":6,"c":0},{"t":"armchair","r":7,"c":2},{"t":"plant","r":8,"c":3},{"t":"table","r":7,"c":5,"w":2},{"t":"box","r":6,"c":7},{"t":"shelf","r":8,"c":4},{"t":"box","r":6,"c":8},{"t":"box","r":8,"c":8}],"windows":[{"r":0,"c":2,"s":"n"},{"r":1,"c":8,"s":"e"},{"r":4,"c":8,"s":"e"},{"r":7,"c":0,"s":"w"},{"r":8,"c":6,"s":"s"},{"r":4,"c":1,"s":"e"}],"people":[{"id":"palen","victim":false,"role":"военный губернатор","clues":[{"k":"west","of":"yashvil"},{"k":"item","t":"armchair"}]},{"id":"pzubov","victim":false,"role":"князь","clues":[{"k":"adj","t":"armchair"},{"k":"only","t":"rug"}]},{"id":"nzubov","victim":false,"role":"генерал","clues":[{"k":"adj","t":"plant"}]},{"id":"bennigsen","victim":false,"role":"генерал","clues":[{"k":"rowIs","v":4},{"k":"colIs","v":6}]},{"id":"yashvil","victim":false,"role":"князь, артиллерист","clues":[{"k":"south","of":"nzubov"}]},{"id":"talyzin","victim":false,"role":"генерал","clues":[{"k":"east","of":"mariaf"}]},{"id":"mariaf","victim":false,"role":"императрица","clues":[{"k":"item","t":"armchair"},{"k":"sameRoom","with":"talyzin"}]},{"id":"gagarina","victim":false,"role":"княгиня","clues":[{"k":"room","room":"H"}]},{"id":"pavel","victim":true,"role":"император","clues":[]}],"global":[],"solution":{"palen":[0,3],"pzubov":[5,1],"nzubov":[2,7],"bennigsen":[4,6],"yashvil":[3,5],"talyzin":[8,2],"mariaf":[6,0],"gagarina":[7,4],"pavel":[1,8]},"killer":"nzubov","order":["bennigsen","palen","pzubov","mariaf","nzubov","yashvil","gagarina","talyzin","pavel"],"rounds":6}];
+const CAST={"menshikov":{"name":"Меншиков","gen":"Меншикова","ins":"Меншиковым","tag":"Мш","g":"m","role":"светлейший князь","age":1,"face":"long","hair":"wigBig","hairCol":"#e9e4d8","eye":"#4a5a6a","nose":"long","costume":"cuirass","coat":"#c9ced8","sash":"#3d6fb5","star":1},"ekaterina1":{"name":"Екатерина Алексеевна","gen":"Екатерины Алексеевны","ins":"Екатериной Алексеевной","tag":"ЕА","g":"f","role":"вдова Петра I","age":1,"face":"round","hair":"darkF","hairCol":"#2a1e18","eye":"#3a2a20","nose":"straight","costume":"dress","coat":"#8a2f45","ermine":1,"pearls":1,"cheeks":1},"dgolitsyn":{"name":"Дмитрий Голицын","gen":"Дмитрия Голицына","ins":"Дмитрием Голицыным","tag":"Го","g":"m","role":"сенатор","age":2,"face":"long","hair":"wigBig","hairCol":"#ebe6dc","eye":"#4a4a4a","nose":"hook","costume":"court","coat":"#5a3a2a","brows":1},"petr2":{"name":"Пётр Алексеевич","gen":"Петра Алексеевича","ins":"Петром Алексеевичем","tag":"ПА","g":"m","role":"внук Петра I","age":0,"face":"round","hair":"natural","hairCol":"#c8a070","eye":"#5a7aa0","nose":"snub","costume":"court","coat":"#3d6fb5","jabot":1,"cheeks":1},"osterman":{"name":"Андрей Остерман","gen":"Андрея Остермана","ins":"Андреем Остерманом","tag":"Ос","g":"m","role":"воспитатель Петра II","age":1,"face":"broad","hair":"wigM","hairCol":"#e6e1d8","eye":"#4a5a6a","nose":"straight","costume":"court","coat":"#2a3a5a","jabot":1},"idolg":{"name":"Иван Долгоруков","gen":"Ивана Долгорукова","ins":"Иваном Долгоруковым","tag":"ИД","g":"m","role":"друг Петра II","age":0,"face":"oval","hair":"wigM","hairCol":"#ece8e0","eye":"#3a2a20","nose":"straight","costume":"uniform","coat":"#2a5a3a","facing":"#b03030","smile":1},"saltykov":{"name":"Семён Салтыков","gen":"Семёна Салтыкова","ins":"Семёном Салтыковым","tag":"Са","g":"m","role":"генерал","age":2,"face":"broad","hair":"wigM","hairCol":"#e8e4dc","eye":"#5a4a3a","nose":"snub","costume":"uniform","coat":"#2f5a3a","facing":"#b03030","chin":1},"mmensh":{"name":"Мария Меншикова","gen":"Марии Меншиковой","ins":"Марией Меншиковой","tag":"ММ","g":"f","role":"невеста Петра II","age":0,"face":"oval","hair":"darkF","hairCol":"#3a2a20","eye":"#3a2a20","nose":"straight","costume":"dress","coat":"#e8d8c0","pearls":1,"earrings":1},"annaI":{"name":"Анна Иоанновна","gen":"Анны Иоанновны","ins":"Анной Иоанновной","tag":"АИ","g":"f","role":"императрица","age":1,"face":"broad","hair":"darkF","hairCol":"#1e1612","eye":"#2a2018","nose":"straight","costume":"dress","coat":"#c9b27a","ermine":1,"crown":"crown","brows":1},"vldolg":{"name":"Василий Долгоруков","gen":"Василия Долгорукова","ins":"Василием Долгоруковым","tag":"ВД","g":"m","role":"член Верховного совета","age":2,"face":"long","hair":"wigBig","hairCol":"#e0dbd0","eye":"#4a4a4a","nose":"long","costume":"court","coat":"#3a2a4a","star":1},"kantemir":{"name":"Антиох Кантемир","gen":"Антиоха Кантемира","ins":"Антиохом Кантемиром","tag":"Ка","g":"m","role":"поэт, гвардеец","age":0,"face":"long","hair":"wigM","hairCol":"#eae6de","eye":"#2a2018","nose":"hook","costume":"uniform","coat":"#2a3a6a","facing":"#b03030"},"minikh":{"name":"Миних","gen":"Миниха","ins":"Минихом","tag":"Ми","g":"m","role":"фельдмаршал","age":2,"face":"long","hair":"wigM","hairCol":"#efece6","eye":"#4a6a8a","nose":"long","costume":"uniform","coat":"#2f5a3a","facing":"#b03030","sash":"#3d6fb5","star":1},"manshteyn":{"name":"Манштейн","gen":"Манштейна","ins":"Манштейном","tag":"Ма","g":"m","role":"адъютант Миниха","age":0,"face":"oval","hair":"natural","hairCol":"#6a4a2a","eye":"#4a5a6a","nose":"straight","costume":"uniform","coat":"#2f5a3a","facing":"#b03030","hat":1},"annaL":{"name":"Анна Леопольдовна","gen":"Анны Леопольдовны","ins":"Анной Леопольдовной","tag":"АЛ","g":"f","role":"мать императора","age":0,"face":"oval","hair":"darkF","hairCol":"#3a2a20","eye":"#3a2a20","nose":"straight","costume":"dress","coat":"#d9a3b5","pearls":1},"antonU":{"name":"Антон Ульрих","gen":"Антона Ульриха","ins":"Антоном Ульрихом","tag":"АУ","g":"m","role":"отец императора","age":0,"face":"oval","hair":"wigM","hairCol":"#ece8e0","eye":"#5a7aa0","nose":"straight","costume":"uniform","coat":"#2a3a6a","facing":"#d8c27a","sash":"#3d6fb5"},"biron":{"name":"Бирон","gen":"Бирона","ins":"Бироном","tag":"Би","g":"m","role":"регент","age":2,"face":"broad","hair":"wigM","hairCol":"#e8e4dc","eye":"#5a4a3a","nose":"straight","costume":"regent","coat":"#7a2430","ermine":1,"sash":"#3d6fb5","star":1,"chin":1},"elizaveta":{"name":"Елизавета Петровна","gen":"Елизаветы Петровны","ins":"Елизаветой Петровной","tag":"Ел","g":"f","role":"цесаревна","age":1,"face":"round","hair":"blondF","hairCol":"#e3c48c","eye":"#4a7ab5","nose":"straight","costume":"cuirass","coat":"#c9ced8","sash":"#3d6fb5","cheeks":1},"lestok":{"name":"Лесток","gen":"Лестока","ins":"Лестоком","tag":"Ле","g":"m","role":"лейб-медик","age":1,"face":"round","hair":"wigM","hairCol":"#e9e6e0","eye":"#5a4a3a","nose":"snub","costume":"doctor","coat":"#2a2a34"},"shetardi":{"name":"Шетарди","gen":"Шетарди","ins":"Шетарди","tag":"Ше","g":"m","role":"французский посол","age":1,"face":"oval","hair":"wigM","hairCol":"#f0ede6","eye":"#3a5a7a","nose":"straight","costume":"court","coat":"#7ea0c8","jabot":1,"mouche":1},"vorontsov":{"name":"Михаил Воронцов","gen":"Михаила Воронцова","ins":"Михаилом Воронцовым","tag":"Во","g":"m","role":"камер-юнкер","age":0,"face":"long","hair":"wigM","hairCol":"#e6e2da","eye":"#5a6a5a","nose":"long","costume":"court","coat":"#3e6a4a"},"arazum":{"name":"Алексей Разумовский","gen":"Алексея Разумовского","ins":"Алексеем Разумовским","tag":"АР","g":"m","role":"фаворит цесаревны","age":0,"face":"oval","hair":"natural","hairCol":"#2a1e18","eye":"#2a1e18","nose":"straight","costume":"court","coat":"#8a2a3a","brows":1},"aorlov":{"name":"Алексей Орлов","gen":"Алексея Орлова","ins":"Алексеем Орловым","tag":"АО","g":"m","role":"гвардеец","age":0,"face":"broad","hair":"natural","hairCol":"#5a3a22","eye":"#4a3a2a","nose":"straight","costume":"uniform","coat":"#2f5a3a","facing":"#b03030","scar":1},"gorlov":{"name":"Григорий Орлов","gen":"Григория Орлова","ins":"Григорием Орловым","tag":"ГО","g":"m","role":"гвардейский офицер","age":0,"face":"oval","hair":"wigM","hairCol":"#ece8e0","eye":"#5a4a3a","nose":"straight","costume":"uniform","coat":"#2f5a3a","facing":"#b03030","smile":1},"ekaterina":{"name":"Екатерина II","gen":"Екатерины II","ins":"Екатериной II","tag":"Ек","g":"f","role":"императрица","age":1,"face":"round","hair":"wigF","hairCol":"#ece8e0","eye":"#4a7ab5","nose":"straight","costume":"dress","coat":"#f0ece2","sash":"#3d6fb5","star":1,"crown":"crown"},"dashkova":{"name":"Екатерина Дашкова","gen":"Екатерины Дашковой","ins":"Екатериной Дашковой","tag":"Да","g":"f","role":"княгиня","age":0,"face":"oval","hair":"darkF","hairCol":"#4a3226","eye":"#5a4030","nose":"straight","costume":"uniform","coat":"#2f5a3a","facing":"#b03030"},"panin":{"name":"Никита Панин","gen":"Никиты Панина","ins":"Никитой Паниным","tag":"Пн","g":"m","role":"воспитатель наследника","age":2,"face":"round","hair":"wigBig","hairCol":"#f2efea","eye":"#5a5a6a","nose":"snub","costume":"court","coat":"#6a4a2a","chin":1,"star":1},"krazum":{"name":"Кирилл Разумовский","gen":"Кирилла Разумовского","ins":"Кириллом Разумовским","tag":"КР","g":"m","role":"гетман","age":1,"face":"long","hair":"natural","hairCol":"#2a1e18","eye":"#3a2a20","nose":"straight","costume":"court","coat":"#2f4a8a","sash":"#3d6fb5","brows":1},"baryat":{"name":"Фёдор Барятинский","gen":"Фёдора Барятинского","ins":"Фёдором Барятинским","tag":"Ба","g":"m","role":"князь, гвардеец","age":0,"face":"oval","hair":"wigM","hairCol":"#e6e2da","eye":"#4a5a6a","nose":"hook","costume":"uniform","coat":"#2f5a3a","facing":"#b03030"},"petr3":{"name":"Пётр III","gen":"Петра III","ins":"Петром III","tag":"П3","g":"m","role":"император","age":0,"face":"long","hair":"wigM","hairCol":"#ece8e0","eye":"#5a7aa0","nose":"long","costume":"uniform","coat":"#2a3a6a","facing":"#d8c27a","sash":"#3d6fb5","star":1},"palen":{"name":"Пётр Пален","gen":"Петра Палена","ins":"Петром Паленом","tag":"Пл","g":"m","role":"военный губернатор","age":2,"face":"long","hair":"wigM","hairCol":"#efece6","eye":"#4a5a6a","nose":"long","costume":"uniform","coat":"#2f5a3a","facing":"#b03030","star":1},"pzubov":{"name":"Платон Зубов","gen":"Платона Зубова","ins":"Платоном Зубовым","tag":"ПЗ","g":"m","role":"князь","age":0,"face":"oval","hair":"wigM","hairCol":"#ece8e0","eye":"#3a4a6a","nose":"straight","costume":"court","coat":"#9fbad8","sash":"#3d6fb5","star":1,"smile":1},"nzubov":{"name":"Николай Зубов","gen":"Николая Зубова","ins":"Николаем Зубовым","tag":"НЗ","g":"m","role":"генерал","age":1,"face":"broad","hair":"natural","hairCol":"#7a5a3a","eye":"#4a3a2a","nose":"straight","costume":"uniform","coat":"#2f5a3a","facing":"#b03030","chin":1},"bennigsen":{"name":"Леонтий Беннигсен","gen":"Леонтия Беннигсена","ins":"Леонтием Беннигсеном","tag":"Бе","g":"m","role":"генерал","age":2,"face":"long","hair":"wigM","hairCol":"#e6e2da","eye":"#5a6a7a","nose":"hook","costume":"uniform","coat":"#2e3a52","facing":"#e8e2d0"},"yashvil":{"name":"Владимир Яшвиль","gen":"Владимира Яшвиля","ins":"Владимиром Яшвилем","tag":"Яш","g":"m","role":"князь, артиллерист","age":0,"face":"oval","hair":"natural","hairCol":"#1e1612","eye":"#2a1e18","nose":"hook","costume":"uniform","coat":"#2a2a2e","facing":"#b03030","brows":1},"talyzin":{"name":"Пётр Талызин","gen":"Петра Талызина","ins":"Петром Талызиным","tag":"Та","g":"m","role":"генерал","age":1,"face":"oval","hair":"wigM","hairCol":"#e9e6e0","eye":"#4a5a6a","nose":"straight","costume":"uniform","coat":"#2f5a3a","facing":"#b03030","hat":1},"mariaf":{"name":"Мария Фёдоровна","gen":"Марии Фёдоровны","ins":"Марией Фёдоровной","tag":"МФ","g":"f","role":"императрица","age":1,"face":"round","hair":"wigF","hairCol":"#efe9dd","eye":"#5a8ab5","nose":"straight","costume":"dress","coat":"#9fb6d8","crown":"diadem","pearls":1},"gagarina":{"name":"Анна Гагарина","gen":"Анны Гагариной","ins":"Анной Гагариной","tag":"Га","g":"f","role":"княгиня","age":0,"face":"oval","hair":"darkF","hairCol":"#1e1612","eye":"#2a1e18","nose":"straight","costume":"dress","coat":"#b8404e","earrings":1},"pavel":{"name":"Павел I","gen":"Павла I","ins":"Павлом I","tag":"П1","g":"m","role":"император","age":1,"face":"broad","hair":"wigM","hairCol":"#ece8e0","eye":"#4a6a8a","nose":"snub","costume":"uniform","coat":"#24402e","facing":"#b03030","sash":"#3d6fb5","star":1,"maltese":1}};
+const LEVELS=[{"id":"y1725","n":4,"year":"1725","title":"Зимний дворец Петра","name":"Наследник","date":"ночь на 28 января 1725 года","intro":"Пётр I умирает, не назвав наследника. Кто остался с его юным внуком наедине?","history":"Пётр I умер в ночь на 28 января 1725 года, не оставив ясного завещания. Старая знать во главе с Дмитрием Голицыным хотела видеть на троне его девятилетнего внука Петра Алексеевича. Меншиков и Пётр Толстой привели к дворцу гвардейские полки, гвардейцы ворвались на совещание сановников, и императрицей провозгласили вдову Петра — Екатерину I.","verdict":"Меншиков опёрся на гвардию — так началась эпоха дворцовых переворотов. Внук Петра взойдёт на престол только в 1727 году.","victimWord":"Остался без престола","easy":true,"rooms":["AAAB","AAAB","AABB","AABB"],"roomNames":{"A":{"name":"Зал","loc":"в зале","floor":"checker"},"B":{"name":"Кабинет","loc":"в кабинете","floor":"oak"}},"items":[{"t":"table","r":0,"c":0,"w":2},{"t":"armchair","r":1,"c":1},{"t":"plant","r":1,"c":2},{"t":"rug","r":2,"c":0,"w":2},{"t":"tv","r":3,"c":0},{"t":"armchair","r":0,"c":3},{"t":"shelf","r":1,"c":3},{"t":"box","r":3,"c":3}],"windows":[{"r":0,"c":2,"s":"n"},{"r":2,"c":3,"s":"e"}],"people":[{"id":"menshikov","victim":false,"role":"светлейший князь","clues":[{"k":"mateCount","g":"m","n":1},{"k":"adj","t":"box"}]},{"id":"ekaterina1","victim":false,"role":"вдова Петра I","clues":[{"k":"rowIs","v":1},{"k":"colIs","v":1}]},{"id":"dgolitsyn","victim":false,"role":"сенатор","clues":[{"k":"roomWith","t":"tv"}]},{"id":"petr2","victim":true,"role":"внук Петра I","clues":[]}],"global":[],"solution":{"menshikov":[3,2],"ekaterina1":[1,1],"dgolitsyn":[2,0],"petr2":[0,3]},"killer":"menshikov","order":["ekaterina1","dgolitsyn","menshikov","petr2"],"rounds":4},{"id":"y1727","n":5,"year":"1727","title":"Дворец Меншикова","name":"Падение светлейшего","date":"8 сентября 1727 года","intro":"Всесильный Меншиков потерял расположение юного Петра II. Кто был с ним наедине, когда объявили арест?","history":"После смерти Екатерины I Меншиков правил от имени юного Петра II и успел обручить его со своей дочерью Марией. Против него сговорились воспитатель императора Андрей Остерман и князья Долгоруковы. 8 сентября 1727 года генерал Семён Салтыков объявил Меншикову домашний арест, а вскоре его с семьёй сослали — сначала в Раненбург, затем в Берёзов.","verdict":"Падение Меншикова первым начал готовить Остерман, недавний его союзник. Долгоруковы довершили дело.","victimWord":"Арестован","easy":true,"rooms":["AAABB","AAABB","CCBBB","CCBBB","CCCCB"],"roomNames":{"A":{"name":"Ореховый кабинет","loc":"в ореховом кабинете","floor":"oak"},"B":{"name":"Большой зал","loc":"в большом зале","floor":"checker"},"C":{"name":"Спальня","loc":"в спальне","floor":"parquet2"}},"items":[{"t":"shelf","r":0,"c":0},{"t":"table","r":0,"c":1},{"t":"armchair","r":1,"c":1},{"t":"plant","r":1,"c":2},{"t":"armchair","r":0,"c":3},{"t":"tv","r":0,"c":4},{"t":"table","r":2,"c":2},{"t":"rug","r":2,"c":3,"w":2,"h":2},{"t":"plant","r":4,"c":4},{"t":"bed","r":2,"c":0,"h":2},{"t":"box","r":4,"c":0},{"t":"armchair","r":4,"c":2}],"windows":[{"r":0,"c":2,"s":"n"},{"r":3,"c":4,"s":"e"},{"r":4,"c":1,"s":"s"}],"people":[{"id":"osterman","victim":false,"role":"воспитатель Петра II","clues":[{"k":"north","of":"mmensh"},{"k":"rowIs","v":1}]},{"id":"idolg","victim":false,"role":"друг Петра II","clues":[{"k":"adj","t":"armchair"},{"k":"colIs","v":3}]},{"id":"saltykov","victim":false,"role":"генерал","clues":[{"k":"south","of":"mmensh"}]},{"id":"mmensh","victim":false,"role":"невеста Петра II","clues":[{"k":"west","of":"osterman"}]},{"id":"menshikov","victim":true,"role":"генералиссимус","clues":[]}],"global":[{"k":"noEmptyRooms"}],"solution":{"osterman":[1,1],"idolg":[4,3],"saltykov":[3,4],"mmensh":[2,0],"menshikov":[0,2]},"killer":"osterman","order":["idolg","osterman","saltykov","menshikov","mmensh"],"rounds":4},{"id":"y1730","n":5,"year":"1730","title":"Кремлёвский дворец","name":"Разорванные кондиции","date":"25 февраля 1730 года","intro":"«Верховники» ограничили власть Анны Иоанновны «кондициями». Кто остался наедине с их автором?","history":"Члены Верховного тайного совета пригласили на престол Анну Иоанновну с условиями — «кондициями», которые ограничивали её власть. Главным их автором был князь Дмитрий Голицын. 25 февраля 1730 года в Кремлёвском дворце дворяне подали императрице прошение — его зачитал Антиох Кантемир, — гвардия встала на её сторону, и Анна Иоанновна разорвала кондиции.","verdict":"Анна Иоанновна при всех разорвала кондиции, а вскоре распустила Верховный тайный совет.","victimWord":"Лишён власти","easy":true,"rooms":["AABBB","AABBB","AACCB","DDCCC","DDCCC"],"roomNames":{"A":{"name":"Тронный зал","loc":"в тронном зале","floor":"marble"},"B":{"name":"Столовая палата","loc":"в столовой палате","floor":"oak"},"C":{"name":"Покои императрицы","loc":"в покоях императрицы","floor":"parquet2"},"D":{"name":"Сени","loc":"в сенях","floor":"stone"}},"items":[{"t":"armchair","r":0,"c":0},{"t":"rug","r":1,"c":0,"w":2},{"t":"plant","r":2,"c":1},{"t":"table","r":0,"c":3,"w":2},{"t":"armchair","r":1,"c":3},{"t":"tv","r":1,"c":4},{"t":"shelf","r":2,"c":3},{"t":"rug","r":3,"c":2},{"t":"bed","r":3,"c":4,"h":2},{"t":"plant","r":4,"c":2},{"t":"box","r":4,"c":0},{"t":"armchair","r":3,"c":1}],"windows":[{"r":0,"c":1,"s":"n"},{"r":2,"c":4,"s":"e"},{"r":4,"c":3,"s":"s"}],"people":[{"id":"annaI","victim":false,"role":"императрица","clues":[{"k":"west","of":"vldolg"},{"k":"colIs","v":1}]},{"id":"vldolg","victim":false,"role":"член Верховного совета","clues":[{"k":"rowIs","v":3}]},{"id":"saltykov","victim":false,"role":"генерал","clues":[{"k":"south","of":"vldolg"},{"k":"adj","t":"plant"}]},{"id":"kantemir","victim":false,"role":"поэт, гвардеец","clues":[{"k":"roomWith","t":"tv"},{"k":"north","of":"annaI"}]},{"id":"dgolitsyn","victim":true,"role":"автор кондиций","clues":[]}],"global":[],"solution":{"annaI":[1,1],"vldolg":[3,4],"saltykov":[4,3],"kantemir":[0,2],"dgolitsyn":[2,0]},"killer":"annaI","order":["saltykov","annaI","kantemir","vldolg","dgolitsyn"],"rounds":4},{"id":"y1740","n":5,"year":"1740","title":"Летний дворец","name":"Ночь регента","date":"ночь на 9 ноября 1740 года","intro":"Гвардейцы вошли в Летний дворец, чтобы арестовать регента Бирона. Кто был с ним наедине?","history":"В ноябре 1740 года фельдмаршал Миних сверг регента Бирона, правившего от имени младенца-императора Ивана VI. Арестовывать Бирона ночью в его спальне Миних отправил своего адъютанта Христофора Манштейна с гренадерами. Правительницей стала мать императора Анна Леопольдовна, а её муж, принц Антон Ульрих, вскоре получил чин генералиссимуса.","verdict":"Манштейн с гренадерами вошёл в опочивальню и арестовал регента. Власть перешла к Анне Леопольдовне.","victimWord":"Арестован","easy":true,"rooms":["AAABB","AAABB","CCABB","CCCBB","CCCCB"],"roomNames":{"A":{"name":"Караульная","loc":"в караульной","floor":"stone"},"B":{"name":"Опочивальня","loc":"в опочивальне","floor":"parquet"},"C":{"name":"Приёмная","loc":"в приёмной","floor":"checker"}},"items":[{"t":"table","r":0,"c":0},{"t":"plant","r":0,"c":2},{"t":"armchair","r":1,"c":1},{"t":"box","r":2,"c":2},{"t":"bed","r":0,"c":4,"h":2},{"t":"armchair","r":0,"c":3},{"t":"rug","r":2,"c":3,"w":2},{"t":"shelf","r":3,"c":4},{"t":"tv","r":4,"c":4},{"t":"armchair","r":2,"c":0},{"t":"rug","r":3,"c":0,"w":2},{"t":"table","r":4,"c":1},{"t":"plant","r":4,"c":3}],"windows":[{"r":0,"c":1,"s":"n"},{"r":2,"c":4,"s":"e"},{"r":4,"c":0,"s":"w"}],"people":[{"id":"minikh","victim":false,"role":"фельдмаршал","clues":[{"k":"window"},{"k":"south","of":"annaL"}]},{"id":"manshteyn","victim":false,"role":"адъютант Миниха","clues":[{"k":"east","of":"antonU"},{"k":"adj","t":"armchair"}]},{"id":"annaL","victim":false,"role":"мать императора","clues":[{"k":"west","of":"manshteyn"}]},{"id":"antonU","victim":false,"role":"отец императора","clues":[{"k":"row","v":0}]},{"id":"biron","victim":true,"role":"регент","clues":[]}],"global":[],"solution":{"minikh":[4,0],"manshteyn":[1,3],"annaL":[3,2],"antonU":[0,1],"biron":[2,4]},"killer":"manshteyn","order":["antonU","minikh","manshteyn","annaL","biron"],"rounds":4},{"id":"y1741","n":6,"year":"1741","title":"Зимний дворец","name":"«Сестрица, пора вставать!»","date":"ночь на 25 ноября 1741 года","intro":"Цесаревна Елизавета с гренадерами вошла в Зимний дворец. Кто разбудил правительницу?","history":"В ночь на 25 ноября 1741 года Елизавета Петровна с ротой гренадеров Преображенского полка заняла Зимний дворец. Переворот готовили лейб-медик Лесток и её приближённые; французский посол Шетарди, по слухам, помогал деньгами. Правительницу Анну Леопольдовну, по преданию, разбудила сама Елизавета.","verdict":"«Сестрица, пора вставать!» — по преданию, так Елизавета разбудила Анну Леопольдовну.","victimWord":"Свергнута","easy":true,"rooms":["AAABBB","AAABBB","CCAABB","CCAADD","CCDDDD","CCDDDD"],"roomNames":{"A":{"name":"Аванзал","loc":"в аванзале","label":[0,0],"floor":"checker"},"B":{"name":"Кабинет","loc":"в кабинете","label":[0,4],"floor":"parquet"},"C":{"name":"Караульная","loc":"в караульной","label":[2,0],"floor":"stone"},"D":{"name":"Опочивальня","loc":"в опочивальне","label":[3,4],"floor":"parquet2"}},"items":[{"t":"table","r":0,"c":1},{"t":"rug","r":1,"c":1,"w":2},{"t":"armchair","r":1,"c":0},{"t":"armchair","r":3,"c":3},{"t":"plant","r":3,"c":2},{"t":"table","r":1,"c":3,"w":2},{"t":"shelf","r":0,"c":5},{"t":"tv","r":2,"c":5},{"t":"armchair","r":0,"c":3},{"t":"table","r":3,"c":0,"h":2},{"t":"box","r":5,"c":1},{"t":"rug","r":4,"c":3,"w":2,"h":2},{"t":"bed","r":4,"c":5,"h":2},{"t":"plant","r":3,"c":5},{"t":"armchair","r":5,"c":2}],"windows":[{"r":0,"c":0,"s":"n"},{"r":5,"c":4,"s":"s"},{"r":4,"c":0,"s":"w"}],"people":[{"id":"elizaveta","victim":false,"role":"цесаревна","clues":[{"k":"only","t":"armchair"}]},{"id":"lestok","victim":false,"role":"лейб-медик","clues":[{"k":"roomWith","t":"table"}]},{"id":"shetardi","victim":false,"role":"французский посол","clues":[{"k":"east","of":"elizaveta"},{"k":"alone","with":"vorontsov","room":"A"}]},{"id":"vorontsov","victim":false,"role":"камер-юнкер","clues":[{"k":"adj","t":"armchair"}]},{"id":"arazum","victim":false,"role":"фаворит цесаревны","clues":[{"k":"west","of":"elizaveta"},{"k":"rowIs","v":3}]},{"id":"annaL","victim":true,"role":"правительница","clues":[]}],"global":[],"solution":{"elizaveta":[5,2],"lestok":[1,5],"shetardi":[2,3],"vorontsov":[0,0],"arazum":[3,1],"annaL":[4,4]},"killer":"elizaveta","order":["elizaveta","arazum","lestok","shetardi","vorontsov","annaL"],"rounds":3},{"id":"y1762","n":8,"year":"1762","title":"Ропша","name":"Отречение","date":"июль 1762 года","intro":"Отрёкшегося Петра III увезли в Ропшу под охраной. Кто был с ним наедине?","history":"28 июня 1762 года гвардия провозгласила императрицей Екатерину II; переворот готовили братья Орловы, Никита Панин, Кирилл Разумовский и княгиня Дашкова. Пётр III отрёкся и был отправлен в Ропшу под охраной Алексея Орлова, где через несколько дней умер.","verdict":"Петра III в Ропше охранял Алексей Орлов. Обстоятельства смерти императора спорны до сих пор.","victimWord":"Под стражей","easy":false,"rooms":["AAABBCCC","AAABBCCC","AAABBCCC","DDABBEEE","DDDDFEEE","DDDDFFFF","GGDDFFFF","GGDDFFFF"],"roomNames":{"A":{"name":"Гостиная","loc":"в гостиной","label":[0,1],"floor":"parquet"},"B":{"name":"Вестибюль","loc":"в вестибюле","label":[3,3],"floor":"checker"},"C":{"name":"Опочивальня","loc":"в опочивальне","label":[1,6],"floor":"parquet2"},"D":{"name":"Столовая","loc":"в столовой","label":[5,1],"floor":"oak"},"E":{"name":"Кабинет","loc":"в кабинете","label":[4,6],"floor":"parquet"},"F":{"name":"Караульная","loc":"в караульной","label":[5,7],"floor":"stone"},"G":{"name":"Гардероб","loc":"в гардеробе","label":[6,0],"floor":"oak"}},"items":[{"t":"armchair","r":0,"c":0},{"t":"tv","r":0,"c":2},{"t":"rug","r":1,"c":0,"w":2},{"t":"table","r":2,"c":1},{"t":"plant","r":3,"c":2},{"t":"shelf","r":0,"c":3},{"t":"rug","r":1,"c":3,"h":2},{"t":"box","r":3,"c":4},{"t":"bed","r":0,"c":6,"w":2},{"t":"armchair","r":2,"c":7},{"t":"plant","r":2,"c":5},{"t":"table","r":4,"c":1,"w":2},{"t":"shelf","r":3,"c":0},{"t":"plant","r":7,"c":3},{"t":"table","r":3,"c":6,"w":2},{"t":"armchair","r":4,"c":7},{"t":"tv","r":4,"c":5},{"t":"box","r":7,"c":7},{"t":"table","r":5,"c":5,"w":2},{"t":"rug","r":6,"c":4,"h":2},{"t":"armchair","r":6,"c":7},{"t":"rug","r":7,"c":0,"w":2},{"t":"box","r":6,"c":1}],"windows":[{"r":0,"c":5,"s":"n"},{"r":3,"c":7,"s":"e"},{"r":7,"c":6,"s":"s"},{"r":2,"c":2,"s":"e"}],"people":[{"id":"aorlov","victim":false,"role":"гвардеец","clues":[{"k":"col","v":0}]},{"id":"gorlov","victim":false,"role":"гвардейский офицер","clues":[{"k":"roomWith","t":"tv"},{"k":"south","of":"baryat"}]},{"id":"ekaterina","victim":false,"role":"императрица","clues":[{"k":"north","of":"dashkova"}]},{"id":"dashkova","victim":false,"role":"княгиня","clues":[{"k":"mateCount","g":"f","n":1},{"k":"sameRoom","with":"panin"}]},{"id":"panin","victim":false,"role":"воспитатель наследника","clues":[{"k":"colIs","v":4},{"k":"rowIs","v":6}]},{"id":"krazum","victim":false,"role":"гетман","clues":[{"k":"adj","t":"bed"}]},{"id":"baryat","victim":false,"role":"князь, гвардеец","clues":[{"k":"colIs","v":3}]},{"id":"petr3","victim":true,"role":"император","clues":[]}],"global":[],"solution":{"aorlov":[4,0],"gorlov":[2,2],"ekaterina":[5,7],"dashkova":[7,6],"panin":[6,4],"krazum":[0,5],"baryat":[1,3],"petr3":[3,1]},"killer":"aorlov","order":["panin","ekaterina","gorlov","baryat","aorlov","dashkova","krazum","petr3"],"rounds":5},{"id":"y1801","n":9,"year":"1801","title":"Михайловский замок","name":"Последняя ночь императора","date":"ночь на 12 марта 1801 года","intro":"Заговорщики поднялись к спальне императора. Кто остался с Павлом наедине?","history":"В ночь на 12 марта 1801 года группа офицеров во главе с Паленом и Беннигсеном проникла в спальню Павла I в Михайловском замке. Император был убит; по большинству рассказов, первым ударил Николай Зубов. На престол взошёл Александр I.","verdict":"По большинству рассказов, первым ударил императора Николай Зубов.","victimWord":"Убит","easy":false,"rooms":["AAAABBCCC","AAAABBCCC","AADDBBCCC","EEDDBBFFF","EEDDDDFFF","EEEEDDFFF","GGGEHHHHI","GGGEHHHHI","GGGGHHHHI"],"roomNames":{"A":{"name":"Библиотека","loc":"в библиотеке","label":[0,2],"floor":"parquet"},"B":{"name":"Галерея","loc":"в галерее","label":[3,5],"floor":"checker"},"C":{"name":"Опочивальня","loc":"в опочивальне","label":[2,7],"floor":"parquet2"},"D":{"name":"Тронный зал","loc":"в тронном зале","label":[5,4],"floor":"marble"},"E":{"name":"Покои императрицы","loc":"в покоях императрицы","label":[3,0],"floor":"parquet2"},"F":{"name":"Овальный салон","loc":"в овальном салоне","label":[3,7],"floor":"oak"},"G":{"name":"Столовая","loc":"в столовой","label":[8,1],"floor":"oak"},"H":{"name":"Караульня","loc":"в караульне","label":[8,6],"floor":"stone"},"I":{"name":"Лестница","loc":"на потайной лестнице","label":[7,8],"floor":"stone"}},"items":[{"t":"shelf","r":0,"c":0},{"t":"shelf","r":0,"c":1},{"t":"armchair","r":0,"c":3},{"t":"rug","r":1,"c":2,"w":2},{"t":"table","r":2,"c":0},{"t":"plant","r":0,"c":5},{"t":"rug","r":1,"c":4,"w":2,"h":2},{"t":"box","r":3,"c":4},{"t":"tv","r":0,"c":6},{"t":"bed","r":0,"c":7,"w":2},{"t":"armchair","r":2,"c":8},{"t":"plant","r":2,"c":6},{"t":"plant","r":2,"c":2},{"t":"rug","r":3,"c":2,"w":2,"h":2},{"t":"armchair","r":4,"c":5},{"t":"box","r":5,"c":5},{"t":"tv","r":3,"c":0},{"t":"armchair","r":4,"c":1},{"t":"rug","r":5,"c":1,"w":2},{"t":"plant","r":7,"c":3},{"t":"table","r":3,"c":7,"w":2},{"t":"armchair","r":4,"c":6},{"t":"rug","r":5,"c":7,"w":2},{"t":"table","r":6,"c":1,"h":2},{"t":"armchair","r":6,"c":0},{"t":"armchair","r":7,"c":2},{"t":"plant","r":8,"c":3},{"t":"table","r":7,"c":5,"w":2},{"t":"box","r":6,"c":7},{"t":"shelf","r":8,"c":4},{"t":"box","r":6,"c":8},{"t":"box","r":8,"c":8}],"windows":[{"r":0,"c":2,"s":"n"},{"r":1,"c":8,"s":"e"},{"r":4,"c":8,"s":"e"},{"r":7,"c":0,"s":"w"},{"r":8,"c":6,"s":"s"},{"r":4,"c":1,"s":"e"}],"people":[{"id":"palen","victim":false,"role":"военный губернатор","clues":[{"k":"west","of":"yashvil"},{"k":"item","t":"armchair"}]},{"id":"pzubov","victim":false,"role":"князь","clues":[{"k":"adj","t":"armchair"},{"k":"only","t":"rug"}]},{"id":"nzubov","victim":false,"role":"генерал","clues":[{"k":"adj","t":"plant"}]},{"id":"bennigsen","victim":false,"role":"генерал","clues":[{"k":"rowIs","v":4},{"k":"colIs","v":6}]},{"id":"yashvil","victim":false,"role":"князь, артиллерист","clues":[{"k":"south","of":"nzubov"}]},{"id":"talyzin","victim":false,"role":"генерал","clues":[{"k":"east","of":"mariaf"}]},{"id":"mariaf","victim":false,"role":"императрица","clues":[{"k":"item","t":"armchair"},{"k":"sameRoom","with":"talyzin"}]},{"id":"gagarina","victim":false,"role":"княгиня","clues":[{"k":"room","room":"H"}]},{"id":"pavel","victim":true,"role":"император","clues":[]}],"global":[],"solution":{"palen":[0,3],"pzubov":[5,1],"nzubov":[2,7],"bennigsen":[4,6],"yashvil":[3,5],"talyzin":[8,2],"mariaf":[6,0],"gagarina":[7,4],"pavel":[1,8]},"killer":"nzubov","order":["bennigsen","palen","pzubov","mariaf","nzubov","yashvil","gagarina","talyzin","pavel"],"rounds":6}];
 const ITEMS = {armchair:{n:'Кресло',occ:true,ins:'с креслом'}, rug:{n:'Ковёр',occ:true,ins:'с ковром'}, bed:{n:'Кровать',occ:true,ins:'с кроватью'},
   table:{n:'Стол',occ:false,ins:'со столом'}, tv:{n:'Камин',occ:false,ins:'с камином'}, plant:{n:'Кадка с деревом',occ:false,ins:'с кадкой'},
   shelf:{n:'Шкаф',occ:false,ins:'со шкафом'}, box:{n:'Сундук',occ:false,ins:'с сундуком'}};
@@ -411,12 +457,13 @@ const DIRS = {n:[-1,0],s:[1,0],w:[0,-1],e:[0,1]};
 const ORD = ['первом','втором','третьем','четвёртом','пятом','шестом','седьмом','восьмом','девятом'], vo=i=>i===1?'во ':'в ';
 const $=id=>document.getElementById(id);
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-const XM='<svg class="xm" viewBox="0 0 10 10" aria-hidden="true"><path d="M2 2l6 6M8 2L2 8" stroke="#141c36" stroke-width="1.7" stroke-linecap="round"/></svg>';
+const XM='<svg class="xm" viewBox="0 0 10 10" aria-hidden="true"><path d="M2 2l6 6M8 2L2 8" stroke="#fffaf0" stroke-width="3.2" stroke-linecap="round"/><path d="M2 2l6 6M8 2L2 8" stroke="#9b2335" stroke-width="1.8" stroke-linecap="round"/></svg>';
 
 /* ---------- ночная сцена: звёзды, набережная с дворцами, отражения ---------- */
 {
   let sd=11; const r=()=>(sd=(sd*16807)%2147483647)/2147483647;
-  let st='';for(let i=0;i<150;i++){const x=r()*1600,y=r()*600,s=r()<.1?2.2:.6+r()*1.2;st+=`<circle cx="${x.toFixed(0)}" cy="${y.toFixed(0)}" r="${s.toFixed(1)}" fill="#fff" opacity="${(.4+r()*.6).toFixed(2)}"${r()<.45?` class="tw" style="animation-delay:-${(r()*5).toFixed(1)}s"`:''}/>`;}
+  let st='';for(let i=0;i<150;i++){const x=r()*1600,y=r()*600,s=r()<.1?2.2:.6+r()*1.2;const big=s>2,cls=big?'tw2':(r()<.6?'tw':'');st+=big?`<g transform="translate(${x.toFixed(0)} ${y.toFixed(0)})"><path class="tw2" style="--d:${(2.5+r()*3).toFixed(1)}s;animation-delay:-${(r()*4).toFixed(1)}s;transform-box:fill-box;transform-origin:center" d="M0 -5L1 -1L5 0L1 1L0 5L-1 1L-5 0L-1 -1Z" fill="#fff6dc"/></g>`:`<circle cx="${x.toFixed(0)}" cy="${y.toFixed(0)}" r="${s.toFixed(1)}" fill="#fff" opacity="${(.4+r()*.6).toFixed(2)}"${cls?` class="${cls}" style="--d:${(3+r()*5).toFixed(1)}s;animation-delay:-${(r()*6).toFixed(1)}s"`:''}/>`;}
+  st+=[[1200,90,9],[700,60,14],[1450,240,19]].map(([x,y,d],i)=>`<g class="shoot" style="--d:${d}s;animation-delay:-${i*4+2}s"><path d="M${x} ${y}l70 -35" stroke="#fff6dc" stroke-width="2" stroke-linecap="round" opacity=".9"/><circle cx="${x}" cy="${y}" r="2.4" fill="#fff"/></g>`).join('');
   $('stars').innerHTML=st;
   // силуэт набережной: дворцы с фронтонами, купола, шпиль; часть окон горит
   let c='',refl='',x=-10;const base=862;
@@ -474,45 +521,36 @@ function cluesText(P,p,ks){
 }
 
 /* ---------- состояние ---------- */
-const store={get(){try{return JSON.parse(localStorage.getItem('palace-v1'))||{}}catch(e){return {}}},set(v){try{localStorage.setItem('palace-v1',JSON.stringify(v))}catch(e){}}};
+const store={get(){try{return JSON.parse(localStorage.getItem('palace-v2'))||{}}catch(e){return {}}},set(v){try{localStorage.setItem('palace-v2',JSON.stringify(v))}catch(e){}}};
 const saved=store.get();
-const S={li:saved.li||0,solved:saved.solved||{},prog:saved.prog||{},opts:Object.assign({board:700,auto:false,conf:true,forb:true},saved.opts||{}),sel:null,tool:'place',undo:[],P:null};
+const S={li:saved.li||0,solved:saved.solved||{},prog:saved.prog||{},opts:Object.assign({board:1000,auto:false,conf:true,forb:true,lbl:true},saved.opts||{}),sel:null,tool:'place',undo:[],P:null};
 let tok={},marks=new Set(),hints=new Set(),PT={};
 const persist=()=>{S.prog[S.P.id]={tok,marks:[...marks],hints:[...hints]};store.set({li:S.li,solved:S.solved,prog:S.prog,opts:S.opts});};
 const pt=(id,pre)=>PT[id].split('p-'+id+'-').join(pre+'-'+id+'-');
 function say(t,mood){const b=$('status');b.className='status'+(mood?' '+mood:'');b.textContent=t;}
-function renderNav(){$('nav').innerHTML=LEVELS.map((l,i)=>`<button data-li="${i}" aria-current="${i===S.li}" class="${S.solved[l.id]?'done':''}"><b>${l.year}</b><span>${esc(l.title)}</span><small>${l.n}×${l.n}${l.easy?' · проще':''}</small></button>`).join('');}
+function renderNav(){$('nav').innerHTML=LEVELS.map((l,i)=>`<button data-li="${i}" aria-current="${i===S.li}" class="${S.solved[l.id]?'done':''}"><b>${l.year}</b><span>${esc(l.title)}</span><small>${l.n}×${l.n}</small></button>`).join('');}
 function loadLevel(i){
   S.li=i;const P=S.P=prep(LEVELS[i]);
   PT={};P.people.forEach(p=>PT[p.id]=DRAW.portrait(p.id,p));
-  const pr=S.prog[P.id]||{};tok=pr.tok||{};marks=new Set(pr.marks||[]);hints=new Set(pr.hints||[]);S.sel=null;S.undo=[];
+  const pr=S.prog[P.id]||{};tok=pr.tok||{};marks=new Set(pr.marks||[]);hints=new Set(pr.hints||[]);S.sel=nextSuspect(null);S.undo=[];
   $('ctitle').textContent=P.name;$('cmeta').textContent=`${P.title} · ${P.date}`;
   $('hist').textContent=P.history;
   document.documentElement.style.setProperty('--n',P.n);
-  $('cnums').innerHTML=Array.from({length:P.n},(_,i)=>`<span>${i+1}</span>`).join('');
-  $('rnums').innerHTML=Array.from({length:P.n},(_,i)=>`<span>${i+1}</span>`).join('');
+  $('cnums').innerHTML=Array.from({length:P.n},(_,i)=>`<span><i>${i+1}</i></span>`).join('');
+  $('rnums').innerHTML=Array.from({length:P.n},(_,i)=>`<span><i>${i+1}</i></span>`).join('');
   drawBoard();renderCards();renderChips();renderLegend();renderNav();fit();renderTokens();
   $('glob').hidden=!P.global.length;$('glob').innerHTML=P.global.length?`<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#F2C46D" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><circle cx="10" cy="10" r="6.5"></circle><path d="M15 15l6 6"></path></svg><span>${esc(P.global.map(k=>clueText(P,null,k)).join(' '))}</span>`:'';
   say(P.intro);persist();
 }
 function drawBoard(){
   const P=S.P,N=P.n;
-  let s=`<svg viewBox="-6 -6 ${N*100+12} ${N*100+12}">${DRAW.DEFS}`;
-  for(const x of P.cells.flat())s+=`<rect x="${x.c*100}" y="${x.r*100}" width="100" height="100" fill="${DRAW.floorFill(P.roomNames[x.room].floor)}"/>`;
-  let g='';for(let i=1;i<N;i++)g+=`M${i*100} 0v${N*100}M0 ${i*100}h${N*100}`;
-  s+=`<path d="${g}" stroke="#0f1631" stroke-opacity=".28" stroke-width="2"/>`;
-  P.items.forEach(it=>s+=DRAW.itemSvg(it));
-  let w='';for(const x of P.cells.flat()){const R=x.r,C=x.c,X=C*100,Y=R*100;
-    if(R===0||P.rooms[R-1][C]!==x.room)w+=`M${X} ${Y}h100`;if(C===0||P.rooms[R][C-1]!==x.room)w+=`M${X} ${Y}v100`;
-    if(R===N-1)w+=`M${X} ${Y+100}h100`;if(C===N-1)w+=`M${X+100} ${Y}v100`;}
-  s+=`<path d="${w}" stroke="#0f1631" stroke-width="9" stroke-linecap="square" fill="none"/>`;
-  P.windows.forEach(x=>s+=DRAW.windowSvg(x));
+  let s=`<svg viewBox="-8 -8 ${N*100+16} ${N*100+16}">${DRAW.board(P)}`;
   $('bsvg').outerHTML=s.replace('<svg','<svg id="bsvg" aria-hidden="true"')+'</svg>';
   $('cells').innerHTML=P.cells.flat().map(x=>{const what=x.item?`${ITEMS[x.item].n} — ${x.occ?'можно занять':'нельзя занять'}`:'пол — можно занять';
     return `<button class="cell" role="gridcell" data-r="${x.r}" data-c="${x.c}" title="${esc(P.roomNames[x.room].name)}: ${what}${x.win?', у окна':''}" aria-label="Ряд ${x.r+1}, столбец ${x.c+1}. ${esc(P.roomNames[x.room].name)}, ${what}${x.win?', у окна':''}"></button>`;}).join('');
   $('board').querySelectorAll('.lbl').forEach(e=>e.remove());
   const run=x=>{let k=0;while(x.c+k<N&&P.rooms[x.r][x.c+k]===x.room)k++;return k;};
-  for(const id of P.roomIds){const own=P.cells.flat().filter(x=>x.room===id),first=own.find(x=>run(x)>=2)||own[0],d=document.createElement('span');d.className='lbl';d.textContent=P.roomNames[id].name;d.style.left=`calc(var(--c)*${first.c} + 4px)`;d.style.maxWidth=`calc(var(--c)*${N-first.c} - 8px)`;d.style.top=`calc(var(--c)*${first.r} + 4px)`;$('board').appendChild(d);}
+  for(const id of P.roomIds){const own=P.cells.flat().filter(x=>x.room===id),bottom=own.filter(x=>x.r===N-1||P.rooms[x.r+1][x.c]!==id).sort((a,b)=>b.r-a.r||a.c-b.c),first=bottom.find(x=>run(x)>=2)||bottom[0],d=document.createElement('span');d.className='lbl';d.textContent=P.roomNames[id].name;d.style.left=`calc(var(--c)*${first.c} + 6px)`;d.style.maxWidth=`calc(var(--c)*${N-first.c} - 12px)`;d.style.top=`calc(var(--c)*${first.r+1} - 10px)`;$('board').appendChild(d);}
 }
 function renderCards(){
   const P=S.P;
@@ -529,44 +567,43 @@ function renderTokens(){
   const P=S.P,at={},bad=S.opts.conf?conflicts():new Set(),big=parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--c'))>=44;
   for(const [id,[r,c]] of Object.entries(tok))at[r+','+c]=id;
   for(const b of $('cells').children){const k=b.dataset.r+','+b.dataset.c,x=P.cells[+b.dataset.r][+b.dataset.c],id=at[k];
-    b.classList.toggle('no',!!S.sel&&S.opts.forb&&S.tool==='place'&&!x.occ);
+    b.classList.toggle('no',!!S.sel&&S.opts.forb&&!x.occ);
     b.innerHTML=id?`<span class="tk${P.byId[id].victim?' vic':''}${bad.has(id)?' err':''}${hints.has(id)?' hint':''}" title="${esc(P.byId[id].name)}">${big?`<span class="face">${pt(id,'t')}</span><span class="ini">${esc(P.byId[id].tag)}</span>`:esc(P.byId[id].tag)}</span>`:(marks.has(k)?XM:'');}
   for(const c of [...$('cards').children,...$('chips').children]){c.setAttribute('aria-pressed',c.dataset.pid===S.sel);c.classList.toggle('placed',!!tok[c.dataset.pid]);}
-  document.querySelectorAll('[data-tool]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.tool===S.tool));
+  const all=P.people.every(p=>tok[p.id]&&tok[p.id][0]===P.solution[p.id][0]&&tok[p.id][1]===P.solution[p.id][1]);$('accuse').classList.toggle('ready',all);
 }
-function fit(){const host=$('board').closest('section'),w=host.clientWidth-60,n=S.P.n;const c=Math.max(30,Math.min(120,Math.floor(Math.min(w,S.opts.board)/n)));document.documentElement.style.setProperty('--c',c+'px');}
+function fit(){const phone=innerWidth<=560,w=innerWidth<=1000?innerWidth-(phone?60:2*Math.max(innerWidth*.02,14)+70):$('board').closest('section').clientWidth-62,n=S.P.n,h=innerWidth>1000?innerHeight-230:1e4;const c=Math.max(28,Math.min(150,Math.floor(Math.min(w,h,S.opts.board)/n)));document.documentElement.style.setProperty('--c',c+'px');$('board').classList.toggle('tiny',c<44);$('board').classList.toggle('nolbl',!S.opts.lbl);}
 const snap=()=>{S.undo.push(JSON.stringify({tok,marks:[...marks]}));if(S.undo.length>200)S.undo.shift();};
 function autoVictim(){
   const P=S.P,v=P.people.find(p=>p.victim);if(tok[v.id])return;
   const sus=P.people.filter(p=>!p.victim);if(!sus.every(p=>tok[p.id]))return;
   const rs=new Set(sus.map(p=>tok[p.id][0])),cs=new Set(sus.map(p=>tok[p.id][1]));if(rs.size!==sus.length||cs.size!==sus.length)return;
   const r=[...Array(P.n).keys()].find(i=>!rs.has(i)),c=[...Array(P.n).keys()].find(i=>!cs.has(i));
-  if(P.cells[r][c].occ){tok[v.id]=[r,c];say(`Все на местах. ${v.name} — в последней свободной клетке. Кто был с ним наедине?`.replace('с ним',v.g==='f'?'с ней':'с ним'));}
-  else say(`Последняя свободная клетка занята предметом (${ITEMS[P.cells[r][c].item].n}) — где-то ошибка.`,'bad');
+  if(P.cells[r][c].occ){tok[v.id]=[r,c];say(`${v.name} — в последней свободной клетке. Кто был с ${v.g==='f'?'ней':'ним'} наедине?`);}
+  else say(`Последняя свободная клетка — ${ITEMS[P.cells[r][c].item].n.toLowerCase()}. Где-то ошибка.`,'bad');
 }
+function nextSuspect(after){const ids=S.P.people.filter(p=>!p.victim).map(p=>p.id),i=ids.indexOf(after);return [...ids.slice(i+1),...ids.slice(0,i+1)].find(id=>!tok[id])||null;}
 function clickCell(b,alt){
-  const P=S.P,r=+b.dataset.r,c=+b.dataset.c,k=r+','+c,x=P.cells[r][c],here=Object.keys(tok).find(id=>tok[id][0]===r&&tok[id][1]===c),tool=alt?'x':S.tool;
-  if(tool==='x'){if(here)return;snap();marks.has(k)?marks.delete(k):marks.add(k);}
-  else if(tool==='erase'){if(!here&&!marks.has(k))return;snap();if(here)delete tok[here];marks.delete(k);}
-  else{
-    if(!S.sel){say('Сначала выберите, кого ставить: строка «Кого ставим» или карточка справа.');return;}
-    if(!x.occ){b.classList.remove('shake');void b.offsetWidth;b.classList.add('shake');say(`Сюда нельзя: ${ITEMS[x.item].n.toLowerCase()}.`,'bad');return;}
-    snap();
-    if(here===S.sel)delete tok[S.sel];
-    else{if(here)delete tok[here];tok[S.sel]=[r,c];marks.delete(k);hints.delete(S.sel);
-      if(S.opts.auto)for(let i=0;i<P.n;i++){if(i!==c)marks.add(r+','+i);if(i!==r)marks.add(i+','+c);}
-      autoVictim();}
-  }
-  persist();renderTokens();
+  const P=S.P,r=+b.dataset.r,c=+b.dataset.c,k=r+','+c,x=P.cells[r][c],here=Object.keys(tok).find(id=>tok[id][0]===r&&tok[id][1]===c);
+  if(alt||(!S.sel&&!here)){ // крестик: правая кнопка, долгое нажатие или нажатие без выбранного человека
+    if(here)return;snap();marks.has(k)?marks.delete(k):marks.add(k);persist();renderTokens();return;}
+  if(here&&!S.sel){S.sel=here;say(`${P.byId[here].name}: нажмите новую клетку или эту же, чтобы убрать.`);renderTokens();return;}
+  if(here===S.sel){snap();delete tok[here];say(`${P.byId[here].name} — снова не на плане.`);persist();renderTokens();return;}
+  if(!x.occ){b.classList.remove('shake');void b.offsetWidth;b.classList.add('shake');say(`Сюда нельзя: ${ITEMS[x.item].n.toLowerCase()}.`,'bad');return;}
+  snap();if(here)delete tok[here];tok[S.sel]=[r,c];marks.delete(k);hints.delete(S.sel);
+  if(S.opts.auto)for(let i=0;i<P.n;i++){if(i!==c)marks.add(r+','+i);if(i!==r)marks.add(i+','+c);}
+  const placed=S.sel;S.sel=P.byId[placed].victim?null:nextSuspect(placed);
+  say(S.sel?`Дальше: ${P.byId[S.sel].name}.`:'Все участники на плане.');
+  autoVictim();persist();renderTokens();
 }
 function check(){
   const P=S.P,bad=conflicts(),ids=P.people.map(p=>p.id),placed=ids.filter(id=>tok[id]);
-  if(bad.size){say(`Двое в одном ряду или столбце: ${[...bad].map(id=>P.byId[id].name).join(', ')}.`,'bad');S.opts.conf=true;$('oconf').checked=true;renderTokens();return;}
+  if(bad.size){say(`В одном ряду или столбце: ${[...bad].map(id=>P.byId[id].name).join(', ')}.`,'bad');S.opts.conf=true;$('oconf').checked=true;renderTokens();return;}
   const wrong=placed.filter(id=>tok[id][0]!==P.solution[id][0]||tok[id][1]!==P.solution[id][1]);
   if(!placed.length)say('Пока на плане никого нет.');
-  else if(wrong.length)say(`Неверно стоит фишек: ${wrong.length}. Перечитайте улики.`,'bad');
-  else if(placed.length<ids.length)say(`Пока всё верно: ${placed.length} из ${ids.length}.`,'good');
-  else say('Расстановка верная. Назовите заговорщика.','good');
+  else if(wrong.length)say(`Не на своём месте: ${wrong.length}.`,'bad');
+  else if(placed.length<ids.length)say(`Пока верно: ${placed.length} из ${ids.length}.`,'good');
+  else say('Всё верно. Назовите заговорщика.','good');
 }
 function hint(){
   const P=S.P,id=[...(P.order||[]),...P.people.map(p=>p.id)].find(id=>!tok[id]||tok[id][0]!==P.solution[id][0]||tok[id][1]!==P.solution[id][1]);
@@ -575,12 +612,13 @@ function hint(){
   tok[id]=[r,c];marks.delete(r+','+c);hints.add(id);persist();renderTokens();
   say(`Подсказка: ${P.byId[id].name} — ряд ${r+1}, столбец ${c+1}.`);
 }
-function dialog(html){$('dlg').innerHTML=html;$('sheet').hidden=false;const f=$('dlg').querySelector('button');f&&f.focus();}
-function closeDlg(){$('sheet').hidden=true;}
-function accuse(){const P=S.P;dialog(`<h2 id="dtitle">Кто заговорщик?</h2><p>Тот, кто был со свергнутым в комнате наедине.</p><div class="pick">${P.people.filter(p=>!p.victim).map(p=>`<button data-acc="${p.id}"><span class="pt">${pt(p.id,'d')}</span>${esc(p.name)}</button>`).join('')}</div><div class="row"><button class="btn" data-close>Отмена</button></div>`);}
+function dialog(html){closeDlg();$('dlg').innerHTML=html;$('sheet').hidden=false;const f=$('dlg').querySelector('button');f&&f.focus();}
+function closeDlg(){const p=$('dlg').querySelector('[data-home]');if(p){document.querySelector('.paneldata').appendChild(p);p.removeAttribute('data-home');}$('sheet').hidden=true;}
+function openPanel(name){closeDlg();const node=$('p-'+name);$('dlg').innerHTML='';node.setAttribute('data-home','1');$('dlg').appendChild(node);const r=document.createElement('div');r.className='row';r.innerHTML='<button class="btn" data-close>Закрыть</button>';$('dlg').appendChild(r);$('sheet').hidden=false;r.querySelector('button').focus();}
+function accuse(){const P=S.P,v=P.people.find(p=>p.victim);dialog(`<h2 id="dtitle">Кто заговорщик?</h2><p>Кто был наедине с ${esc(v.ins)}?</p><div class="pick">${P.people.filter(p=>!p.victim).map(p=>`<button data-acc="${p.id}"><span class="pt">${pt(p.id,'d')}</span>${esc(p.name)}</button>`).join('')}</div><div class="row"><button class="btn" data-close>Отмена</button></div>`);}
 function verdict(id){
   const P=S.P,v=P.people.find(p=>p.victim),k=P.byId[P.killer];
-  if(id!==P.killer){const q=P.byId[id];dialog(`<h2 id="dtitle">Не сходится</h2><p>${esc(q.name)} не ${q.g==='f'?'была':'был'} со свергнутым наедине. Проверьте расстановку.</p><div class="row"><button class="btn" data-close>Вернуться к делу</button></div>`);return;}
+  if(id!==P.killer){const q=P.byId[id];dialog(`<h2 id="dtitle">Не сходится</h2><p>${esc(q.name)} не ${q.g==='f'?'была':'был'} наедине с ${esc(v.ins)}.</p><div class="row"><button class="btn" data-close>Вернуться к делу</button></div>`);return;}
   S.solved[P.id]=true;persist();renderNav();
   const room=P.roomNames[P.cells[P.solution[k.id][0]][P.solution[k.id][1]].room].loc;
   const next=S.li<LEVELS.length-1?`<button class="btn" data-next style="background:#0f1631;color:#FFE7B0;border-color:#0f1631">Следующая глава</button>`:'';
@@ -591,23 +629,28 @@ function verdict(id){
 $('nav').addEventListener('click',e=>{const b=e.target.closest('[data-li]');if(b)loadLevel(+b.dataset.li);});
 $('cells').addEventListener('click',e=>{const b=e.target.closest('.cell');if(b)clickCell(b,false);});
 $('cells').addEventListener('contextmenu',e=>{const b=e.target.closest('.cell');if(b){e.preventDefault();clickCell(b,true);}});
-const pickP=e=>{const c=e.target.closest('[data-pid]');if(!c)return;S.sel=S.sel===c.dataset.pid?null:c.dataset.pid;if(S.sel){S.tool='place';say(`Выбран: ${S.P.byId[S.sel].name}. Нажмите клетку на плане.`);}renderTokens();};
+const pickP=e=>{const c=e.target.closest('[data-pid]');if(!c)return;S.sel=S.sel===c.dataset.pid?null:c.dataset.pid;say(S.sel?`${S.P.byId[S.sel].name}: нажмите клетку.`:'Никто не выбран: нажатие ставит крестик.');renderTokens();};
 $('cards').addEventListener('click',pickP);$('chips').addEventListener('click',pickP);
-document.querySelectorAll('[data-tool]').forEach(b=>b.addEventListener('click',()=>{S.tool=b.dataset.tool;say(S.tool==='x'?'Крестик: отметьте клетку, где никого быть не может.':S.tool==='erase'?'Ластик: нажмите клетку, чтобы стереть фишку или крестик.':(S.sel?`Выбран: ${S.P.byId[S.sel].name}. Нажмите клетку.`:'Выберите, кого ставить.'));renderTokens();}));
 const undo=()=>{const u=S.undo.pop();if(!u){say('Отменять пока нечего.');return;}const o=JSON.parse(u);tok=o.tok;marks=new Set(o.marks);persist();renderTokens();say('Ход отменён.');};
 $('undo').addEventListener('click',undo);
+document.querySelectorAll('[data-panel]').forEach(b=>b.addEventListener('click',()=>openPanel(b.dataset.panel)));
+$('howto').open=S.opts.howto!==false;$('howto').addEventListener('toggle',()=>{S.opts.howto=$('howto').open;persist();});
 $('check').addEventListener('click',check);$('hint').addEventListener('click',hint);$('accuse').addEventListener('click',accuse);
-$('reset').addEventListener('click',()=>{snap();tok={};marks=new Set();hints=new Set();persist();renderTokens();say('Дело начато заново. Отменить можно кнопкой «Отменить».');});
+document.querySelectorAll('[data-act=reset]').forEach(b=>b.addEventListener('click',()=>$('reset').click()));
+$('reset').addEventListener('click',()=>{snap();tok={};marks=new Set();hints=new Set();S.sel=null;persist();renderTokens();say('Начато заново.');});
 $('sheet').addEventListener('click',e=>{if(e.target===$('sheet')||e.target.closest('[data-close]'))closeDlg();const a=e.target.closest('[data-acc]');if(a)verdict(a.dataset.acc);if(e.target.closest('[data-next]')){closeDlg();loadLevel(S.li+1);}});
 document.addEventListener('keydown',e=>{
   if(e.key==='Escape'&&!$('sheet').hidden){closeDlg();return;}
   if(e.target.closest('input'))return;
   if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='z'){e.preventDefault();undo();}
-  else if(e.key==='1'||e.key==='2'||e.key==='3'){S.tool=['place','x','erase'][+e.key-1];renderTokens();}
 });
 const cs=$('csize');cs.value=S.opts.board;$('cval').textContent=S.opts.board+' px';
 cs.addEventListener('input',()=>{S.opts.board=+cs.value;$('cval').textContent=cs.value+' px';fit();renderTokens();persist();});
-[['oauto','auto'],['oconf','conf'],['oforb','forb']].forEach(([el,k])=>{$(el).checked=S.opts[k];$(el).addEventListener('change',()=>{S.opts[k]=$(el).checked;persist();renderTokens();});});
+[['oauto','auto'],['oconf','conf'],['oforb','forb'],['olbl','lbl']].forEach(([el,k])=>{$(el).checked=S.opts[k];$(el).addEventListener('change',()=>{S.opts[k]=$(el).checked;persist();fit();renderTokens();});});
+// долгое нажатие на телефоне — крестик
+{let t=null,moved=false;$('cells').addEventListener('touchstart',e=>{const b=e.target.closest('.cell');if(!b)return;moved=false;t=setTimeout(()=>{t='done';clickCell(b,true);},450);},{passive:true});
+$('cells').addEventListener('touchmove',()=>{moved=true;if(t&&t!=='done')clearTimeout(t);},{passive:true});
+$('cells').addEventListener('touchend',e=>{if(t==='done'){e.preventDefault();}else if(t)clearTimeout(t);t=null;});}
 const ro=new ResizeObserver(()=>{fit();if(S.P)renderTokens();});ro.observe($('board').closest('section'));
 loadLevel(Math.min(S.li,LEVELS.length-1));
 }

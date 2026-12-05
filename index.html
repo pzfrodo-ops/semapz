@@ -259,6 +259,7 @@ h1,h2,.ticks b,.final h2{font-family:var(--display);font-weight:700;letter-spaci
 
 /* mock: video screen */
 .m-screen{width:88%;border-radius:14px;padding:8px;background:#1c1c1e;box-shadow:0 0 0 1px rgba(255,255,255,.12),0 30px 70px -20px rgba(242,196,109,.4)}
+.m-print{height:252px;width:178px;background:linear-gradient(#141c36 0 26px,#d9a843 26px 29px,#fff 29px);border-radius:6px;padding:34px 12px 12px;box-sizing:border-box;display:grid;place-items:center;box-shadow:0 18px 40px -16px rgba(20,28,54,.45)}.m-print img{width:100%;display:block}
 .m-screen{display:block;position:relative}.m-screen img{display:block;width:100%;aspect-ratio:16/9;object-fit:cover;border-radius:9px;background:#000}.m-play{position:absolute;left:50%;top:50%;width:54px;height:54px;margin:-27px 0 0 -27px;border-radius:50%;background:rgba(255,255,255,.9);box-shadow:0 10px 30px rgba(0,0,0,.4)}.m-play::after{content:"";position:absolute;left:21px;top:16px;border-style:solid;border-width:11px 0 11px 17px;border-color:transparent transparent transparent #1d1d1f}
 
 /* mock: documents */
@@ -1056,6 +1057,35 @@ html.dlg-lock{overflow:hidden}
         </article>
         </div>
         </div>
+      </div>
+
+      <div class="grp" id="games">
+        <div class="grp-h"><h3>5. Игры и головоломки</h3><p>Логические игры и квесты: в браузере и для печати</p></div>
+        <div class="bento">
+        <article data-k="games" class="prod w2 rv">
+          <div class="vis dk">
+            <a class="m-screen" href="games/dvortsovye-tayny/" aria-label="Играть в «Дворцовые тайны»"><img src="img/game-dvortsy.jpg" alt="" loading="lazy" decoding="async"><span class="m-play" aria-hidden="true"></span></a>
+          </div>
+          <div class="info">
+            <h3>Игра «Дворцовые тайны»</h3>
+            <p>Головоломка о дворцовых переворотах 1740–1801 годов: расставьте участников по плану дворца и найдите заговорщика.</p>
+            <p class="term">Четыре главы · на телефоне и компьютере · бесплатно</p>
+            <a class="demo-btn" href="games/dvortsovye-tayny/">Играть в «Дворцовые тайны»</a>
+          </div>
+        </article>
+        <article data-k="games" class="prod rv">
+          <div class="vis lt">
+            <div class="m-print" aria-hidden="true"><img src="games/dvortsovye-tayny/print-plan.svg" alt="" loading="lazy" decoding="async"></div>
+            <span class="tag-ex">пример</span>
+          </div>
+          <div class="info">
+            <h3>Игры и головоломки</h3>
+            <p>Головоломки, квесты и мини-игры для сайта, урока или праздника: электронная версия и макет для печати.</p>
+            <p class="term">Срок обсудим</p>
+            <div class="buy"><b>по задаче</b><button class="order-btn" data-svc="Игры и головоломки">Заказать</button></div>
+          </div>
+        </article>
+        </div>
         <div class="mini">
         <article data-k="uchet docs mp site smm video clips photo text tr" class="prod rv wide"><div class="ico" aria-hidden="true"><svg width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M9.5 9.5a2.5 2.5 0 114 2c-.8.6-1.5 1-1.5 2"/><path d="M12 17h.01"/></svg></div><div class="info">
             <h3>Другая задача</h3>
@@ -1422,7 +1452,7 @@ document.querySelectorAll('.lede-link').forEach(function(a){a.addEventListener('
 /* order: Yandex Form in a dialog; card buttons open it with the service preselected */
 (function(){
   var FORM='https://forms.yandex.ru/u/6b04729bc45c07bc382a1ebc/',Q='answer_multiple_answers_9008994708352988';
-  var ids={'Учёт без бумаги':'9008994708352998','Документы и отчёты':'1795453621666','Таблицы и базы данных':'1795453642909','Сайт-визитка':'1795453642919','Реклама и карточки товара':'1795453642937','Обработка фото':'1795453642958','Монтаж видео':'1795453643006','Нарезка клипов':'1795453643037','Посты для соцсетей':'1795453643062','Логотип':'1795453643096','Презентации':'1795453643142','Тексты и редактура':'1795453643189','Официальные письма':'1795453643235','Переводы':'1795453643281','3D-модели':'1795453643312','Другая задача':'1795453643358'};
+  var ids={'Учёт без бумаги':'9008994708352998','Документы и отчёты':'1795453621666','Таблицы и базы данных':'1795453642909','Сайт-визитка':'1795453642919','Реклама и карточки товара':'1795453642937','Обработка фото':'1795453642958','Монтаж видео':'1795453643006','Нарезка клипов':'1795453643037','Посты для соцсетей':'1795453643062','Логотип':'1795453643096','Презентации':'1795453643142','Тексты и редактура':'1795453643189','Официальные письма':'1795453643235','Переводы':'1795453643281','3D-модели':'1795453643312','Другая задача':'1795453643358','Игры и головоломки':'1795453643358'};
   var d=document.getElementById('yafDlg'),fr=document.getElementById('yaForm'),last=null;
   if(!d||!fr)return;
   function nudge(){fr.style.width='calc(100% - 2px)';setTimeout(function(){fr.style.width='';},200);}

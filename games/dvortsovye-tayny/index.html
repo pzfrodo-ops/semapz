@@ -1,0 +1,616 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="Дворцовые тайны — логические головоломки о дворцовых переворотах 1740–1801 годов. Расставьте участников по плану дворца и найдите заговорщика.">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<title>Дворцовые тайны</title>
+<link rel="stylesheet" href="fonts.css">
+<style>
+/* VOICE: исторический детектив, ночь переворота; коротко и ясно, без лишнего текста.
+   IDEA: план дворца на столе следователя Тайной канцелярии, ночной Петербург за окном.
+   PICTURE: крупный план дворца с номерами рядов и столбцов; за ним небо, луна и силуэт набережной с горящими окнами.
+   COLOUR and TYPE: тёмно-синий и золото, как на сайте SEMA AI; один шрифт сайта: Inter Tight — заголовки и имена, Inter — текст.
+   LAYOUT: шапка с годами, слева поле и главные кнопки, справа карточки и раскрывающиеся подсказки; ниже 1000px — одной колонкой. */
+:root{color-scheme:dark;--bg:#0A0F1F;--ink:#E3E6EE;--mut:#b4bdd4;--line:#2b3762;--panel:rgba(16,23,47,.9);--panel2:#18234a;--gold:#F2C46D;--gold2:#FFE7B0;--blue:#7E97D6;--bad:#ff8f8f;--ok:#8fe3c6}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Inter,system-ui,sans-serif;overflow-x:clip;min-height:100vh}
+h1,h2,h3{margin:0;line-height:1.1;text-wrap:balance}
+button{font:inherit;color:inherit}
+:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+.scene{position:fixed;inset:0;z-index:0;pointer-events:none}
+.scene svg{width:100%;height:100%;display:block}
+.tw{animation:tw 5s ease-in-out infinite}@keyframes tw{50%{opacity:.2}}
+.halo{animation:glow 7s ease-in-out infinite}@keyframes glow{50%{opacity:.35}}
+.moon{animation:bob 14s ease-in-out infinite}@keyframes bob{50%{transform:translateY(-10px)}}
+.cloud{animation:drift 80s linear infinite}@keyframes drift{from{transform:translateX(-300px)}to{transform:translateX(260px)}}
+.lit{animation:lit 6s ease-in-out infinite}@keyframes lit{50%{opacity:.45}}
+.wave{animation:wave 5s ease-in-out infinite}@keyframes wave{50%{opacity:.15;transform:translateX(8px)}}
+</style>
+<div class="scene" aria-hidden="true">
+<svg viewBox="0 0 1600 1000" preserveAspectRatio="xMidYMax slice">
+  <defs>
+    <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#060a17"/><stop offset=".6" stop-color="#121b3c"/><stop offset="1" stop-color="#1c2850"/></linearGradient>
+    <linearGradient id="moonG" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fff6dc"/><stop offset="1" stop-color="#e9d6a6"/></linearGradient>
+    <linearGradient id="water" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#101a3a"/><stop offset="1" stop-color="#070b18"/></linearGradient>
+    <filter id="soft"><feGaussianBlur stdDeviation="3"/></filter>
+  </defs>
+  <rect width="1600" height="1000" fill="url(#sky)"/>
+  <g id="stars"></g>
+  <g class="moon">
+    <circle class="halo" cx="1340" cy="160" r="116" fill="#f2d9a0" opacity=".07"/>
+    <circle class="halo" cx="1340" cy="160" r="84" fill="#f2d9a0" opacity=".1" style="animation-delay:-3s"/>
+    <circle cx="1340" cy="160" r="58" fill="url(#moonG)"/>
+    <circle cx="1322" cy="142" r="10" fill="#dcc38c" opacity=".55"/><circle cx="1360" cy="176" r="14" fill="#dcc38c" opacity=".45"/><circle cx="1332" cy="190" r="6" fill="#dcc38c" opacity=".5"/>
+  </g>
+  <g class="cloud"><ellipse cx="1300" cy="204" rx="150" ry="13" fill="#8f9ac0" opacity=".2" filter="url(#soft)"/></g>
+  <g id="city"></g>
+  <rect y="862" width="1600" height="138" fill="url(#water)"/>
+  <g id="refl"></g>
+</svg>
+</div>
+
+<style>
+.home{position:absolute;left:max(3vw,14px);top:14px;display:inline-flex;align-items:center;min-height:44px;color:var(--gold);font-weight:700;text-decoration:none;z-index:2}.home:hover{color:var(--gold2)}
+.top{position:relative;z-index:1;max-width:1400px;margin:auto;padding:22px max(3vw,14px) 6px;display:grid;justify-items:center;gap:14px;text-align:center}
+.crest{display:grid;justify-items:center;gap:4px}
+.crest h1{font:700 clamp(38px,5.6vw,60px)/1.02 "Inter Tight",Inter,sans-serif;color:var(--gold2);letter-spacing:-.035em}
+.crest .sub{margin:0;font:500 clamp(16px,1.8vw,19px)/1.3 Inter,sans-serif;color:var(--mut)}
+.nav{display:flex;gap:10px;flex-wrap:wrap;justify-content:center}
+.nav button{background:var(--panel);border:1px solid var(--line);border-radius:999px;padding:8px 22px 8px 18px;min-height:54px;cursor:pointer;text-align:left;line-height:1.2;display:grid;grid-template-columns:auto auto;gap:0 10px;align-items:center}
+.nav b{font:700 22px/1 "Inter Tight",Inter,sans-serif;letter-spacing:-.03em;color:var(--gold);grid-row:span 2}
+.nav span{font-weight:700;font-size:15px}
+.nav small{color:var(--mut);font-size:14px}
+.nav button[aria-current=true]{border-color:var(--gold);box-shadow:0 0 0 1px var(--gold) inset;background:#1d2850}
+.nav .done span::after{content:" ✓";color:var(--ok)}
+@media(max-width:700px){.nav{flex-wrap:nowrap;overflow-x:auto;justify-content:flex-start;width:100%;padding-bottom:6px}.nav button{flex:none}}
+</style>
+<header class="top">
+  <a class="home" href="/#games">← SEMA AI</a>
+  <div class="crest">
+    <svg width="46" height="34" viewBox="0 0 46 34" aria-hidden="true"><path d="M5 30 L5 14 L13 21 L23 4 L33 21 L41 14 L41 30Z" fill="#F2C46D" stroke="#8a6a2a" stroke-width="1.4"/><circle cx="23" cy="4" r="3" fill="#FFE7B0"/><circle cx="5" cy="14" r="2.4" fill="#FFE7B0"/><circle cx="41" cy="14" r="2.4" fill="#FFE7B0"/><path d="M5 26H41" stroke="#8a6a2a" stroke-width="1.4"/></svg>
+    <h1>Дворцовые тайны</h1>
+    <p class="sub">Головоломки о дворцовых переворотах · 1740–1801</p>
+  </div>
+  <nav class="nav" id="nav" aria-label="Главы"></nav>
+</header>
+
+<style>
+.wrap{position:relative;z-index:1;max-width:1400px;margin:auto;padding:8px max(3vw,14px) 56px;display:grid;gap:26px;grid-template-columns:minmax(0,1fr) minmax(360px,500px);align-items:start}
+@media(max-width:1000px){.wrap{grid-template-columns:minmax(0,1fr)}}
+.casehead{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 14px;margin-bottom:12px}
+.casehead h2{font:700 30px/1.1 "Inter Tight",Inter,sans-serif;letter-spacing:-.03em;color:var(--gold2)}
+.casehead p{margin:0;color:var(--mut);font-size:15px}
+.frame{background:linear-gradient(145deg,#f3d58f,#b98d3c 40%,#f0cf86 60%,#a77a2e);border-radius:14px;padding:10px;box-shadow:0 24px 60px rgba(0,0,0,.55);width:fit-content;max-width:100%;margin:auto}
+.mat{background:#0f1631;border-radius:8px;padding:6px;display:grid;grid-template-columns:24px auto;grid-template-rows:24px auto;gap:4px}
+.nums{display:flex;color:var(--gold2);font:700 14px/24px Inter,sans-serif}
+.nums span{width:var(--c);text-align:center}
+.rows{display:flex;flex-direction:column;color:var(--gold2);font:700 14px Inter,sans-serif}
+.rows span{height:var(--c);display:grid;place-items:center;width:24px}
+.compass{display:grid;place-items:center}
+.board{position:relative;width:calc(var(--c)*var(--n));height:calc(var(--c)*var(--n))}
+.board>svg{position:absolute;inset:0;width:100%;height:100%}
+.cells{position:absolute;inset:0;display:grid;grid-template-columns:repeat(var(--n),1fr);grid-template-rows:repeat(var(--n),1fr)}
+.cell{border:0;background:transparent;padding:0;cursor:pointer;position:relative;display:grid;place-items:center}
+.cell:hover{background:rgba(242,196,109,.22)}
+.cell.no{background:rgba(120,20,40,.2);box-shadow:inset 0 0 0 2px rgba(224,101,111,.55);cursor:not-allowed}
+.xm{position:absolute;left:50%;top:50%;width:44%;height:44%;transform:translate(-50%,-50%);pointer-events:none}
+.tk{position:relative;width:calc(var(--c)*.8);height:calc(var(--c)*.8);border-radius:50%;border:3px solid var(--gold);background:#0f1631;box-shadow:0 4px 12px rgba(0,0,0,.5);z-index:1;display:grid;place-items:center;color:#fff;font:700 calc(var(--c)*.3)/1 "Inter Tight",Inter,sans-serif}
+.tk .face{position:absolute;inset:0;border-radius:50%;overflow:hidden}
+.tk .ini{position:absolute;right:-7px;bottom:-7px;min-width:24px;height:22px;padding:0 4px;border-radius:11px;background:var(--gold);color:#0A0F1F;font:800 12px/22px Inter,sans-serif;text-align:center}
+.tk.vic{border-color:#e0656f;border-style:dashed}
+.tk.err{border-color:var(--bad);box-shadow:0 0 0 4px var(--bad)}
+.tk.hint{outline:3px dashed var(--ok);outline-offset:3px}
+.cell.shake{animation:shake .35s}@keyframes shake{25%{transform:translateX(-5px)}75%{transform:translateX(5px)}}
+.lbl{position:absolute;background:rgba(10,15,31,.82);color:var(--gold2);border-radius:0 0 8px 0;padding:1px 8px;font:700 clamp(11px,calc(var(--c)*.17),13px)/1.6 Inter,sans-serif;white-space:nowrap;pointer-events:none;z-index:2;max-width:calc(var(--c)*2.4);overflow:hidden;text-overflow:ellipsis}
+</style>
+<main class="wrap">
+<section class="case" aria-labelledby="ctitle">
+  <div class="casehead"><h2 id="ctitle"></h2><p id="cmeta"></p></div>
+  <div class="frame"><div class="mat">
+    <div class="compass" title="Север — вверху"><svg width="22" height="22" viewBox="0 0 22 22" aria-label="Север вверху"><path d="M11 2l4 9h-8z" fill="#F2C46D"/><path d="M11 20l-4-9h8z" fill="#7E97D6"/><text x="11" y="9" text-anchor="middle" font-size="6" font-weight="800" fill="#0A0F1F" font-family="Inter">С</text></svg></div>
+    <div class="nums" id="cnums"></div>
+    <div class="rows" id="rnums"></div>
+    <div class="board" id="board"><svg id="bsvg" aria-hidden="true"></svg><div class="cells" id="cells" role="grid"></div></div>
+  </div></div>
+
+<style>
+.dock{margin-top:18px;background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:16px;display:grid;gap:14px}
+.status{margin:0;display:flex;gap:10px;align-items:center;background:var(--gold2);color:#1a1606;border-radius:14px;padding:10px 14px;font-size:16px;font-weight:600;line-height:1.4}
+.status.bad{background:#ffd6d6;color:#3a0c12}.status.good{background:#cdf3e4;color:#0c2a1f}
+.lab{display:block;font-size:14px;font-weight:700;color:var(--mut);margin-bottom:6px}
+.chips{display:flex;gap:8px;overflow-x:auto;padding:2px 2px 6px}
+.chip{flex:none;display:flex;align-items:center;gap:8px;background:var(--panel2);border:1px solid var(--line);border-radius:99px;padding:4px 14px 4px 4px;min-height:48px;cursor:pointer;font-weight:600;font-size:15px}
+.chip .pt{width:38px;height:38px;border-radius:50%;overflow:hidden;border:2px solid var(--gold)}
+.chip[aria-pressed=true]{border-color:var(--gold);box-shadow:0 0 0 2px var(--gold);background:#26315e}
+.chip.placed{opacity:.55}
+.modes{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;background:#0c1229;border-radius:999px;padding:6px}
+.mode{display:flex;align-items:center;justify-content:center;gap:10px;background:transparent;border:0;border-radius:999px;min-height:56px;cursor:pointer;font-weight:700;font-size:17px;color:var(--mut)}
+.mode[aria-pressed=true]{background:var(--gold);color:#0A0F1F}
+.mode[aria-pressed=true] svg *{stroke:#0A0F1F}
+.acts{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.acts2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.6fr);gap:10px}
+.acts2 .btn{justify-content:center}
+.btn svg{flex:none}
+.btn{display:inline-flex;align-items:center;gap:8px;background:transparent;border:1px solid var(--line);border-radius:999px;min-height:46px;padding:8px 18px;cursor:pointer;font-weight:600;font-size:15px;color:var(--ink)}
+.btn:hover{border-color:var(--blue)}
+.btn.big{background:var(--panel2);border-color:var(--blue);font-weight:700;font-size:16px;min-height:52px;padding:8px 18px}
+.btn.main{background:linear-gradient(180deg,#F8DA96,#E9B355);color:#1a1606;border:0;font-weight:800;font-size:17px;min-height:56px;padding:8px 22px;box-shadow:0 6px 16px rgba(0,0,0,.45)}
+@media(max-width:560px){.mode{font-size:15px;gap:6px;min-height:52px}.acts .btn{flex:1;justify-content:center;padding:8px 6px;gap:6px}.acts2{grid-template-columns:1fr}}
+</style>
+  <div class="dock">
+    <p class="status" id="status" role="status"></p>
+    <div><span class="lab">Кого ставим</span><div class="chips" id="chips"></div></div>
+    <div class="modes" role="group" aria-label="Что делает нажатие на клетку">
+      <button class="mode" data-tool="place" aria-pressed="true"><svg width="22" height="22" viewBox="0 0 22 22" fill="none" aria-hidden="true"><circle cx="11" cy="11" r="8" stroke="#b4bdd4" stroke-width="2.4"/><circle cx="11" cy="11" r="3" stroke="#b4bdd4" stroke-width="2.4"/></svg>Фишка</button>
+      <button class="mode" data-tool="x" aria-pressed="false"><svg width="22" height="22" viewBox="0 0 22 22" fill="none" aria-hidden="true"><path d="M5 5l12 12M17 5L5 17" stroke="#b4bdd4" stroke-width="2.8" stroke-linecap="round"/></svg>Крестик</button>
+      <button class="mode" data-tool="erase" aria-pressed="false"><svg width="22" height="22" viewBox="0 0 22 22" fill="none" aria-hidden="true"><path d="M4 14l8-8 6 6-5 5H8z" stroke="#b4bdd4" stroke-width="2.2" stroke-linejoin="round"/><path d="M9 19h10" stroke="#b4bdd4" stroke-width="2.2" stroke-linecap="round"/></svg>Ластик</button>
+    </div>
+    <div class="acts">
+      <button class="btn" id="undo" title="Ctrl+Z"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M9 14L4 9l5-5"></path><path d="M4 9h11a5 5 0 0 1 0 10h-3"></path></svg>Отменить</button>
+      <button class="btn" id="hint"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M9 18h6M10 21h4M12 3a6 6 0 0 0-4 10.5c.8.8 1 1.6 1 2.5h6c0-.9.2-1.7 1-2.5A6 6 0 0 0 12 3z"></path></svg>Подсказка</button>
+      <button class="btn" id="reset">Заново</button>
+    </div>
+    <div class="acts2">
+      <button class="btn big" id="check"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" aria-hidden="true"><path d="M5 12l5 5 9-10"></path></svg>Проверить</button>
+      <button class="btn main" id="accuse">Назвать заговорщика</button>
+    </div>
+  </div>
+</section>
+
+<style>
+.side{display:grid;gap:14px}
+.glob[hidden]{display:none}
+.glob{display:flex;gap:10px;align-items:center;background:var(--panel);border:1px solid var(--gold);border-radius:14px;padding:10px 14px;font-weight:700}
+.cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:10px}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:20px;padding:12px;cursor:pointer;text-align:left;display:grid;grid-template-columns:64px 1fr;gap:2px 12px;align-items:center}
+.card .pt{width:64px;height:64px;border-radius:14px;overflow:hidden;grid-row:span 2;border:2px solid var(--gold)}
+.card .nm{font:700 19px/1.15 "Inter Tight",Inter,sans-serif;letter-spacing:-.02em;color:var(--gold2)}
+.card .who{font-size:14px;color:var(--mut);line-height:1.3}
+.card .cl{grid-column:1/-1;font-size:16px;line-height:1.4;background:rgba(255,255,255,.06);border-radius:10px;padding:8px 10px;margin-top:8px}
+.card[aria-pressed=true]{border-color:var(--gold);box-shadow:0 0 0 2px var(--gold)}
+.card.placed .nm::after{content:"\00a0●";font:14px Inter;color:var(--ok);vertical-align:middle}
+.card.vic{border-color:#8a3040;background:rgba(48,16,28,.9)}
+.card.vic .pt{border-color:#e0656f}
+.card.vic .cl{background:rgba(224,101,111,.16)}
+details.acc{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:0 14px}
+details.acc summary{cursor:pointer;font-weight:700;min-height:50px;display:flex;align-items:center;gap:10px;list-style:none}
+details.acc summary::-webkit-details-marker{display:none}
+details.acc summary::after{content:"+";margin-left:auto;font-size:22px;color:var(--gold)}
+details.acc[open] summary::after{content:"–"}
+details.acc .in{padding:0 0 14px;font-size:16px}
+details.acc ul{margin:0;padding-left:20px;display:grid;gap:6px}
+.lg{display:grid;grid-template-columns:repeat(auto-fill,minmax(110px,1fr));gap:10px}
+.lg figure{margin:0;display:grid;justify-items:center;gap:4px;text-align:center;font-size:14px;font-weight:600}
+.lg svg{width:72px;height:72px;border-radius:10px}
+.lg .yes svg{box-shadow:0 0 0 3px #6fcf97}.lg .no svg{box-shadow:0 0 0 3px #e0656f}.lg .wn svg{box-shadow:0 0 0 3px var(--blue)}
+.lgk{display:flex;flex-wrap:wrap;gap:8px 16px;font-size:14px;margin:4px 0 10px}
+.lgk i{display:inline-block;width:14px;height:14px;border-radius:4px;vertical-align:-2px;margin-right:6px}
+.set{display:grid;gap:12px}
+.set label{display:flex;gap:10px;align-items:center}
+.set input[type=checkbox]{width:22px;height:22px;accent-color:var(--gold)}
+.set input[type=range]{flex:1;accent-color:var(--gold)}
+.note{color:var(--mut);font-size:14px;margin:8px 0 0}
+</style>
+<aside class="side">
+  <div class="glob" id="glob" hidden></div>
+  <div class="cards" id="cards"></div>
+  <details class="acc"><summary>Как играть</summary><div class="in"><ul>
+    <li>В каждом ряду и в каждом столбце — ровно один человек.</li>
+    <li>Стоять можно на полу, ковре, в кресле и на кровати. Стол, камин, кадку, шкаф и сундук занимать нельзя.</li>
+    <li>«Рядом» — соседняя клетка сверху, снизу, слева или справа, в той же комнате; по диагонали не считается.</li>
+    <li>Север — вверху, запад — слева. «Западнее Миниха» — в любом столбце левее его.</li>
+    <li>Когда все расставлены, свергнутый занимает последнюю свободную клетку. Кто был с ним в комнате наедине — заговорщик.</li>
+  </ul></div></details>
+  <details class="acc"><summary>Легенда</summary><div class="in" id="legend"></div></details>
+  <details class="acc"><summary>Историческая справка</summary><div class="in"><p id="hist" style="margin:0"></p><p class="note">Кто где стоял — игровой вымысел. Заговорщик совпадает с исторической версией.</p></div></details>
+  <details class="acc"><summary>Настройки</summary><div class="in set">
+    <label>Размер поля <input type="range" id="csize" min="420" max="900" step="20"> <span id="cval"></span></label>
+    <label><input type="checkbox" id="oauto"> Зачёркивать ряд и столбец автоматически</label>
+    <label><input type="checkbox" id="oconf"> Подсвечивать двоих в одном ряду или столбце</label>
+    <label><input type="checkbox" id="oforb"> Штриховать запретные клетки</label>
+  </div></details>
+</aside>
+</main>
+
+<style>
+.sheet{position:fixed;inset:0;background:rgba(5,8,18,.75);display:grid;place-items:center;z-index:10;padding:16px}
+.sheet[hidden]{display:none}
+.dlg{background:#f6f1e4;color:#1a1606;border-radius:20px;padding:22px;max-width:560px;width:100%;box-shadow:0 24px 70px rgba(0,0,0,.6);max-height:90vh;overflow:auto;border:3px solid var(--gold)}
+.dlg h2{font:700 30px/1.1 "Inter Tight",Inter,sans-serif;letter-spacing:-.03em;margin-bottom:8px}
+.dlg .pick{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px;margin:12px 0}
+.dlg .pick button{display:flex;align-items:center;gap:8px;border:1px solid #d9cba6;background:#fff;border-radius:12px;min-height:56px;padding:6px 10px 6px 6px;font:700 16px/1.2 "Inter Tight",Inter,sans-serif;cursor:pointer;color:#1a1606;text-align:left}
+.dlg .pick .pt{width:44px;height:44px;border-radius:10px;overflow:hidden;flex:none}
+.dlg .pick button:hover{border-color:#b98d3c}
+.stamp{display:inline-block;border:4px solid #a3242f;color:#a3242f;font:800 17px/1.6 "Inter Tight",Inter,sans-serif;letter-spacing:.06em;text-transform:uppercase;padding:2px 14px;border-radius:8px;transform:rotate(-6deg);margin:6px 0 10px;animation:stamp .4s ease-out}
+@keyframes stamp{from{transform:rotate(-6deg) scale(2.2);opacity:0}}
+.dlg .row{display:flex;gap:8px;justify-content:flex-end;flex-wrap:wrap}
+.dlg .btn{color:#1a1606;border-color:#d9cba6}
+</style>
+<div class="sheet" id="sheet" hidden><div class="dlg" role="dialog" aria-modal="true" aria-labelledby="dtitle" id="dlg"></div></div>
+
+<script>
+// Рисунки «Дворцовых тайн»: портреты участников и дворцовая мебель (вид сверху, клетка = 100).
+const DRAW = (() => {
+  const mix = (a, b, t) => { const p = h => [1, 3, 5].map(i => parseInt(h.slice(i, i + 2), 16)); const x = p(a), y = p(b); return '#' + x.map((v, i) => Math.round(v + (y[i] - v) * t).toString(16).padStart(2, '0')).join(''); };
+  const lt = (c, t) => mix(c, '#ffffff', t), dk = (c, t) => mix(c, '#000000', t);
+  const stops = s => s.map(([o, c, a]) => `<stop offset="${o}" stop-color="${c}"${a != null ? ` stop-opacity="${a}"` : ''}/>`).join('');
+  const lin = (id, s, x2 = 0, y2 = 1) => `<linearGradient id="${id}" x1="0" y1="0" x2="${x2}" y2="${y2}">${stops(s)}</linearGradient>`;
+  const rad = (id, s, cx = .42, cy = .38, r = .75) => `<radialGradient id="${id}" cx="${cx}" cy="${cy}" r="${r}">${stops(s)}</radialGradient>`;
+  const GOLD = '#d9b45a', GOLD_D = '#8a6a2a', NAVY = '#0f1631';
+
+  // ---------- портрет ----------
+  const FACE = { oval: [15.5, 20], round: [17.5, 19], long: [14.5, 21.5], broad: [18.5, 20] };
+  function portrait(id, p) {
+    const u = 'p-' + id, skin = p.skin || '#f1d3bd', [rx, ry] = FACE[p.face] || FACE.oval, cy = 47, f = p.g === 'f';
+    const hair = p.hairCol || '#e8e4dc', hairD = dk(hair, .25), skinD = dk(skin, .22);
+    let d = `<defs>${lin(u + '-bg', p.victim ? [[0, '#5a2232'], [1, '#1c0c16']] : [[0, '#24315c'], [1, '#0c1229']])}${rad(u + '-sk', [[0, lt(skin, .25)], [.7, skin], [1, dk(skin, .12)]])}${lin(u + '-co', [[0, lt(p.coat || '#2f5a3a', .12)], [1, dk(p.coat || '#2f5a3a', .3)]])}${lin(u + '-hr', [[0, lt(hair, .2)], [1, dk(hair, .12)]])}${lin(u + '-ms', [[0, '#e9edf3'], [.5, '#aeb6c4'], [1, '#e2e6ee']], 1, 0)}</defs>`;
+    let s = d + `<rect width="100" height="100" fill="url(#${u}-bg)"/><ellipse cx="50" cy="49" rx="40" ry="41" fill="none" stroke="${GOLD}" stroke-width="1.4" opacity=".7"/>`;
+    // волосы сзади (женская причёска, локоны)
+    if (f) { s += `<path d="M${50 - rx - 5} ${cy - 2} C${50 - rx - 8} ${cy + 16} ${50 - rx} ${cy + 22} ${50 - rx + 4} ${cy + 24} L${50 + rx - 4} ${cy + 24} C${50 + rx} ${cy + 22} ${50 + rx + 8} ${cy + 16} ${50 + rx + 5} ${cy - 2}Z" fill="url(#${u}-hr)"/>`; }
+    // плечи и костюм
+    const C = p.costume, coat = `url(#${u}-co)`;
+    s += `<path d="M6 100 C8 82 26 73 50 73 C74 73 92 82 94 100Z" fill="${C === 'cuirass' ? '#2f5a3a' : coat}"/>`;
+    if (C === 'uniform') s += `<path d="M38 74 L50 100 L62 74 L56 73 L50 86 L44 73Z" fill="${p.facing}"/><path d="M41 74 L50 79 L59 74" fill="${p.facing}" stroke="${dk(p.facing, .3)}" stroke-width=".8"/>` + [84, 91, 98].map(y => `<circle cx="47" cy="${y}" r="1.4" fill="${GOLD}"/><circle cx="53" cy="${y}" r="1.4" fill="${GOLD}"/>`).join('') + `<path d="M42 76 Q50 82 58 76 L57 79 Q50 85 43 79Z" fill="${GOLD}" stroke="${GOLD_D}" stroke-width=".6"/>`;
+    if (C === 'court') s += `<path d="M40 74 L46 100 M60 74 L54 100" stroke="${GOLD}" stroke-width="2.6"/><path d="M40 74 Q36 86 38 100 M60 74 Q64 86 62 100" stroke="${GOLD}" stroke-width="1.2" fill="none" stroke-dasharray="2 2"/>`;
+    if (C === 'court' || p.jabot || C === 'regent') s += `<path d="M45 72 Q50 70 55 72 L57 80 Q53 78 50 84 Q47 78 43 80Z" fill="#fbfaf6" stroke="#cfcbd8" stroke-width=".7"/><path d="M46 76 Q50 79 54 76" stroke="#d7d3e0" stroke-width=".7" fill="none"/>`;
+    if (C === 'doctor') s += `<path d="M43 72 L57 72 L55 82 L50 86 L45 82Z" fill="#fbfaf6" stroke="#cfcbd8" stroke-width=".7"/>`;
+    if (C === 'regent') s += `<path d="M10 92 C16 80 30 74 42 74 L44 82 C34 84 22 90 16 100 L8 100Z M90 92 C84 80 70 74 58 74 L56 82 C66 84 78 90 84 100 L92 100Z" fill="#f7f4ee"/>` + [[18, 90], [26, 84], [34, 80], [74, 82], [66, 79], [82, 88], [14, 97], [86, 96]].map(([x, y]) => `<path d="M${x} ${y}l1 2.6l-1 1.4l-1 -1.4z" fill="#1c1820"/>`).join('');
+    if (C === 'cuirass') s += `<path d="M24 100 C26 86 34 78 50 78 C66 78 74 86 76 100Z" fill="url(#${u}-ms)" stroke="#7d8698" stroke-width="1"/><path d="M50 79 V100" stroke="#8a93a6" stroke-width="1"/><path d="M36 84 Q50 80 64 84" stroke="#ffffff" stroke-width="1.2" fill="none" opacity=".8"/>`;
+    if (C === 'dress') s += `<path d="M26 82 Q50 92 74 82 L76 88 Q50 98 24 88Z" fill="${lt(p.coat, .35)}"/><path d="M30 80 Q50 89 70 80" stroke="#fbfaf6" stroke-width="2" fill="none" stroke-dasharray="1.6 1.4"/>`;
+    if (p.sash) s += `<path d="M28 78 L74 100" stroke="${p.sash}" stroke-width="7.5"/><path d="M28 78 L74 100" stroke="${lt(p.sash, .35)}" stroke-width="1.2" transform="translate(0 -2.4)"/>`;
+    if (p.star) s += `<g transform="translate(66 88)">${[0, 45, 90, 135].map(a => `<path d="M0 -6 L1.4 0 L0 6 L-1.4 0Z" fill="#e8ecf4" transform="rotate(${a})"/>`).join('')}<circle r="2" fill="${p.sash || '#c9344a'}"/></g>`;
+    if (p.maltese) s += `<g transform="translate(50 86)"><path d="M0 0 L-4 -6 L4 -6Z M0 0 L-4 6 L4 6Z M0 0 L-6 -4 L-6 4Z M0 0 L6 -4 L6 4Z" fill="#ffffff" stroke="#b0263a" stroke-width=".7"/></g>`;
+    // шея и голова
+    s += `<path d="M${50 - 6} ${cy + 12} L${50 - 6} 76 Q50 79 ${50 + 6} 76 L${50 + 6} ${cy + 12}Z" fill="${skinD}"/>`;
+    if (!f) s += `<ellipse cx="${50 - rx}" cy="${cy + 1}" rx="3" ry="4.5" fill="${skin}"/><ellipse cx="${50 + rx}" cy="${cy + 1}" rx="3" ry="4.5" fill="${skin}"/>`;
+    const jaw = p.face === 'broad' ? 3.5 : p.face === 'long' ? -1 : 1.5;
+    s += `<path d="M${50 - rx} ${cy - 4} C${50 - rx} ${cy - ry - 2} ${50 + rx} ${cy - ry - 2} ${50 + rx} ${cy - 4} C${50 + rx} ${cy + 10} ${50 + rx * .45 + jaw} ${cy + ry} 50 ${cy + ry} C${50 - rx * .45 - jaw} ${cy + ry} ${50 - rx} ${cy + 10} ${50 - rx} ${cy - 4}Z" fill="url(#${u}-sk)"/>`;
+    if (p.chin) s += `<path d="M${50 - 7} ${cy + ry - 1} Q50 ${cy + ry + 4} ${50 + 7} ${cy + ry - 1}" stroke="${skinD}" stroke-width="1" fill="none" opacity=".7"/>`;
+    // черты лица
+    const ey = cy - 1, ex = rx * .44, ic = p.eye || '#4a5a6a';
+    for (const sx of [-1, 1]) {
+      const x = 50 + sx * ex;
+      s += `<path d="M${x - 4.2} ${ey} Q${x} ${ey - 3.4} ${x + 4.2} ${ey} Q${x} ${ey + 2.6} ${x - 4.2} ${ey}Z" fill="#fbfaf6"/><circle cx="${x}" cy="${ey - .2}" r="2.3" fill="${ic}"/><circle cx="${x}" cy="${ey - .2}" r="1.15" fill="#120f16"/><circle cx="${x - .8}" cy="${ey - 1.1}" r=".7" fill="#fff"/>`;
+      s += `<path d="M${x - 4.4} ${ey - .2} Q${x} ${ey - 3.8} ${x + 4.4} ${ey - .2}" stroke="#2a1f1c" stroke-width="${f ? 1.3 : 1}" fill="none"/>`;
+      if (f) s += `<path d="M${x + sx * 4.2} ${ey - .6} l${sx * 1.6} -1.4" stroke="#2a1f1c" stroke-width=".8"/>`;
+      const bw = p.brows ? 1.9 : 1.2, bc = p.hair === 'natural' || p.hair === 'darkF' ? dk(hair, .1) : (f ? '#8a6a52' : '#7a6a5a');
+      s += `<path d="M${x - 4.6} ${ey - 5.4} Q${x} ${ey - 7.6 - (p.age > 1 ? .5 : 0)} ${x + 4.6} ${ey - 5.6}" stroke="${bc}" stroke-width="${bw}" fill="none" stroke-linecap="round"/>`;
+      if (p.age > 1) s += `<path d="M${x - 3} ${ey + 3.4} Q${x} ${ey + 4.6} ${x + 3} ${ey + 3.4}" stroke="${skinD}" stroke-width=".6" fill="none"/>`;
+    }
+    const ny = ey + (p.nose === 'long' ? 11 : p.nose === 'snub' ? 8 : 9.5);
+    if (p.nose === 'hook') s += `<path d="M49 ${ey + 1} Q52.5 ${ey + 5} 51.5 ${ny} Q50 ${ny + 1.6} 48 ${ny}" stroke="${skinD}" stroke-width="1.1" fill="none"/>`;
+    else if (p.nose === 'snub') s += `<path d="M49.5 ${ey + 2} Q50.5 ${ey + 5} 51.6 ${ny - 1}" stroke="${skinD}" stroke-width="1" fill="none"/><circle cx="50" cy="${ny - .6}" r="2.2" fill="${dk(skin, .08)}"/>`;
+    else s += `<path d="M49.6 ${ey + 2} L50.8 ${ny - 1}" stroke="${skinD}" stroke-width="1" fill="none"/>`;
+    s += `<path d="M47 ${ny} Q48 ${ny + 1.2} 49.2 ${ny} M50.8 ${ny} Q52 ${ny + 1.2} 53 ${ny}" stroke="${skinD}" stroke-width=".9" fill="none"/>`;
+    const my = ny + 5.2, lip = f ? '#c0485a' : '#b8635e';
+    s += p.smile ? `<path d="M45.5 ${my} Q50 ${my + 3.4} 54.5 ${my}" stroke="${lip}" stroke-width="1.7" fill="none" stroke-linecap="round"/>` : `<path d="M46 ${my} Q48 ${my - 1.2} 50 ${my - .4} Q52 ${my - 1.2} 54 ${my} Q50 ${my + 2.4} 46 ${my}Z" fill="${lip}"/>`;
+    if (f || p.cheeks) s += `<circle cx="${50 - ex - 1}" cy="${ey + 7}" r="3.4" fill="#e07a7a" opacity=".22"/><circle cx="${50 + ex + 1}" cy="${ey + 7}" r="3.4" fill="#e07a7a" opacity=".22"/>`;
+    if (p.age > 1) s += `<path d="M${50 - 5} ${ny + 1} Q${50 - 7} ${my + 1} ${50 - 6} ${my + 3} M${50 + 5} ${ny + 1} Q${50 + 7} ${my + 1} ${50 + 6} ${my + 3}" stroke="${skinD}" stroke-width=".7" fill="none" opacity=".8"/>`;
+    if (p.scar) s += `<path d="M${50 + ex + 1} ${ey + 4} L${50 + ex + 4} ${ey + 11}" stroke="#a5525a" stroke-width="1.3" stroke-linecap="round"/>`;
+    if (p.mouche) s += `<circle cx="${50 + 6}" cy="${my - 3}" r=".9" fill="#1c1418"/>`;
+    // волосы спереди
+    const top = cy - ry - 2;
+    if (p.hair === 'wigM' || p.hair === 'wigBig') {
+      const big = p.hair === 'wigBig' ? 3 : 0;
+      s += `<path d="M${50 - rx - 2 - big} ${cy - 2} C${50 - rx - 3 - big} ${top - 4 - big} ${50 + rx + 3 + big} ${top - 4 - big} ${50 + rx + 2 + big} ${cy - 2} C${50 + rx - 2} ${top + 6} ${50 - rx + 2} ${top + 6} ${50 - rx - 2 - big} ${cy - 2}Z" fill="url(#${u}-hr)"/>`;
+      for (const sx of [-1, 1]) for (let i = 0; i < 2 + (big ? 1 : 0); i++) { const x = 50 + sx * (rx + 2.5 + big * .5), y = cy - 2 + i * 6.2; s += `<ellipse cx="${x}" cy="${y}" rx="${5 + big * .5}" ry="3.1" fill="${hair}" stroke="${hairD}" stroke-width=".8"/><path d="M${x - 2.6} ${y} a2.6 1.6 0 1 1 5.2 0" stroke="${hairD}" stroke-width=".7" fill="none"/>`; }
+      s += `<path d="M${50 - rx * .6} ${top + 4} Q50 ${top + 1} ${50 + rx * .6} ${top + 4}" stroke="${hairD}" stroke-width=".8" fill="none"/>`;
+    }
+    if (p.hair === 'natural') s += `<path d="M${50 - rx - 1.5} ${cy + 2} C${50 - rx - 3} ${top - 3} ${50 + rx + 3} ${top - 3} ${50 + rx + 1.5} ${cy + 2} C${50 + rx - 1} ${cy - 8} ${50 + rx - 4} ${top + 7} 50 ${top + 6} C${50 - rx + 4} ${top + 7} ${50 - rx + 1} ${cy - 8} ${50 - rx - 1.5} ${cy + 2}Z" fill="url(#${u}-hr)"/><path d="M${50 - 6} ${top + 4} Q${50 - 2} ${top + 1} ${50 + 4} ${top + 5}" stroke="${lt(hair, .25)}" stroke-width="1" fill="none"/>`;
+    if (p.hair === 'wigF') {
+      s += `<ellipse cx="50" cy="${top - 4}" rx="${rx + 5}" ry="12" fill="url(#${u}-hr)"/><path d="M${50 - rx - 3} ${cy - 2} C${50 - rx - 4} ${top} ${50 + rx + 4} ${top} ${50 + rx + 3} ${cy - 2} C${50 + rx - 1} ${top + 7} ${50 - rx + 1} ${top + 7} ${50 - rx - 3} ${cy - 2}Z" fill="url(#${u}-hr)"/>`;
+      for (const sx of [-1, 1]) for (let i = 0; i < 3; i++) s += `<circle cx="${50 + sx * (rx + 3.5)}" cy="${cy + 1 + i * 5}" r="2.8" fill="${hair}" stroke="${hairD}" stroke-width=".7"/>`;
+      for (let i = 0; i < 4; i++) s += `<circle cx="${50 - 12 + i * 8}" cy="${top - 6 + (i % 2) * 3}" r="1.4" fill="#ffffff"/>`;
+    }
+    if (p.hair === 'darkF' || p.hair === 'blondF') {
+      s += `<circle cx="50" cy="${top - 2}" r="9" fill="url(#${u}-hr)"/><path d="M${50 - rx - 3} ${cy - 1} C${50 - rx - 4} ${top + 1} ${50 + rx + 4} ${top + 1} ${50 + rx + 3} ${cy - 1} C${50 + rx - 1} ${top + 8} ${50 - rx + 1} ${top + 8} ${50 - rx - 3} ${cy - 1}Z" fill="url(#${u}-hr)"/>`;
+      for (const sx of [-1, 1]) s += `<path d="M${50 + sx * (rx + 1)} ${cy + 1} q${sx * 3} 4 0 8 q${-sx * 3} 4 0 8" stroke="${hair}" stroke-width="3" fill="none" stroke-linecap="round"/>`;
+    }
+    // украшения и головные уборы
+    if (p.earrings || p.pearls) s += `<circle cx="${50 - rx - .5}" cy="${cy + 7}" r="1.6" fill="#f6f2ea"/><circle cx="${50 + rx + .5}" cy="${cy + 7}" r="1.6" fill="#f6f2ea"/>`;
+    if (p.pearls) s += Array.from({ length: 9 }, (_, i) => { const a = Math.PI * (.15 + .7 * i / 8); return `<circle cx="${(50 - Math.cos(a) * 9).toFixed(1)}" cy="${(73 + Math.sin(a) * 4).toFixed(1)}" r="1.3" fill="#f6f2ea"/>`; }).join('');
+    if (p.crown === 'crown') s += `<g transform="translate(50 ${top - 8}) scale(.75)"><path d="M-9 8 C-9 -2 -3 -6 0 -6 C3 -6 9 -2 9 8Z" fill="${GOLD}" stroke="${GOLD_D}" stroke-width=".8"/><path d="M0 -6 V8 M-9 4 H9" stroke="${GOLD_D}" stroke-width=".8"/><circle cy="-8.5" r="2" fill="${GOLD}"/><path d="M0 -12 v4 M-1.8 -10 h3.6" stroke="${GOLD}" stroke-width="1.2"/><circle cx="-5" cy="6" r="1.2" fill="#c9344a"/><circle cx="5" cy="6" r="1.2" fill="#3d6fb5"/></g>`;
+    if (p.crown === 'diadem') s += `<path d="M${50 - 11} ${top + 1} Q50 ${top - 7} ${50 + 11} ${top + 1}" stroke="${GOLD}" stroke-width="2.2" fill="none"/>` + [-8, -4, 0, 4, 8].map(dx => `<circle cx="${50 + dx}" cy="${top - 2 - (4 - Math.abs(dx) / 2)}" r="1.3" fill="#f6f2ea"/>`).join('');
+    if (p.hat) s += `<path d="M${50 - rx - 9} ${top + 4} Q50 ${top - 14} ${50 + rx + 9} ${top + 4} Q50 ${top - 2} ${50 - rx - 9} ${top + 4}Z" fill="#1c1c24"/><path d="M${50 - rx - 9} ${top + 4} Q50 ${top - 2} ${50 + rx + 9} ${top + 4}" stroke="${GOLD}" stroke-width="1.4" fill="none"/><circle cx="${50 + rx - 2}" cy="${top - 3}" r="2" fill="#f4f1ea"/>`;
+    return `<svg viewBox="8 6 84 84" width="100%" height="100%" role="img" aria-label="${p.name}">${s}</svg>`;
+  }
+
+  // ---------- полы, мебель ----------
+  const FLOOR = {
+    parquet: ['#dcb98a', '#c9a271'], parquet2: ['#d2a47a', '#b98a60'], oak: ['#e3c9a0', '#cfb184'],
+    checker: ['#ece8e0', '#c9ccd4'], stone: ['#d8d3ca', '#bfb8ac'], marble: ['#f1ece2', '#d9b45a']
+  };
+  const DEFS = `<defs>
+<pattern id="f-parquet" width="50" height="50" patternUnits="userSpaceOnUse"><rect width="50" height="50" fill="#dcb98a"/><path d="M0 8.3h25M0 16.6h25M25 0v25M33.3 0v25M41.6 0v25M0 25v25M8.3 25v25M16.6 25v25M25 33.3h25M25 41.6h25" stroke="#c09566" stroke-width="1.2"/><path d="M0 0h50M0 25h50M0 0v50M25 0v50" stroke="#b78c5c" stroke-width="1.4"/></pattern>
+<pattern id="f-parquet2" width="50" height="50" patternUnits="userSpaceOnUse"><rect width="50" height="50" fill="#d2a47a"/><path d="M0 8.3h25M0 16.6h25M25 0v25M33.3 0v25M41.6 0v25M0 25v25M8.3 25v25M16.6 25v25M25 33.3h25M25 41.6h25" stroke="#b5875c" stroke-width="1.2"/><path d="M0 0h50M0 25h50M0 0v50M25 0v50" stroke="#a87b50" stroke-width="1.4"/></pattern>
+<pattern id="f-oak" width="100" height="20" patternUnits="userSpaceOnUse"><rect width="100" height="20" fill="#e3c9a0"/><path d="M0 0h100M60 0v20" stroke="#c7aa7c" stroke-width="1.4"/></pattern>
+<pattern id="f-checker" width="100" height="100" patternUnits="userSpaceOnUse"><rect width="100" height="100" fill="#ece8e0"/><rect width="50" height="50" fill="#d6d8de"/><rect x="50" y="50" width="50" height="50" fill="#d6d8de"/></pattern>
+<pattern id="f-stone" width="50" height="50" patternUnits="userSpaceOnUse"><rect width="50" height="50" fill="#d8d3ca"/><path d="M0 0h50M0 25h50M0 0v25M25 25v25" stroke="#b9b2a5" stroke-width="1.6"/></pattern>
+<pattern id="f-marble" width="100" height="100" patternUnits="userSpaceOnUse"><rect width="100" height="100" fill="#f1ece2"/><path d="M50 0L100 50L50 100L0 50Z" fill="none" stroke="#e0cf9e" stroke-width="2"/></pattern>
+${lin('i-velvet', [[0, '#4a68b8'], [1, '#243a7e']])}${lin('i-gold', [[0, '#f0d58a'], [1, '#b8913e']])}${lin('i-marble', [[0, '#fbfaf7'], [1, '#dcdad6']], 1, 1)}${lin('i-wood', [[0, '#8a5a3a'], [1, '#5c3a24']], 1, 1)}${lin('i-cover', [[0, '#3d58a8'], [1, '#22356f']])}${lin('i-glass', [[0, '#eaf5fb'], [1, '#a5cfe6']], 1, 1)}${rad('i-crown', [[0, '#6fae5c'], [.7, '#3f7c3e'], [1, '#2c5a2e']], .45, .4, .6)}${rad('i-fire', [[0, '#ffe7a0'], [.5, '#f29a3a'], [1, '#b8401e']], .5, .7, .7)}
+</defs>`;
+  const shadow = (x, y, w, h, r = 10) => `<rect x="${x + 4}" y="${y + 6}" width="${w}" height="${h}" rx="${r}" fill="#120c18" opacity=".22"/>`;
+  function itemSvg(it) {
+    const x = it.c * 100, y = it.r * 100, W = (it.w || 1) * 100, H = (it.h || 1) * 100;
+    switch (it.t) {
+      case 'armchair': return shadow(x + 12, y + 12, 76, 76, 18) +
+        `<path d="M${x + 14} ${y + 40} C${x + 14} ${y + 10} ${x + 86} ${y + 10} ${x + 86} ${y + 40}" fill="url(#i-gold)" stroke="${GOLD_D}" stroke-width="2.5"/>` +
+        `<rect x="${x + 10}" y="${y + 30}" width="18" height="56" rx="9" fill="url(#i-gold)" stroke="${GOLD_D}" stroke-width="2.5"/><rect x="${x + 72}" y="${y + 30}" width="18" height="56" rx="9" fill="url(#i-gold)" stroke="${GOLD_D}" stroke-width="2.5"/>` +
+        `<path d="M${x + 20} ${y + 38} C${x + 20} ${y + 18} ${x + 80} ${y + 18} ${x + 80} ${y + 38}Z" fill="url(#i-velvet)"/><rect x="${x + 27}" y="${y + 34}" width="46" height="52" rx="12" fill="url(#i-velvet)" stroke="${GOLD}" stroke-width="2.5"/><circle cx="${x + 50}" cy="${y + 60}" r="2.6" fill="${GOLD}"/>`;
+      case 'rug': {
+        let s = ''; const horiz = W >= H;
+        for (let i = 0; i < (horiz ? H : W) / 6 - 3; i++) { const o = 14 + i * 6; s += horiz ? `<path d="M${x + 3} ${y + o}h6M${x + W - 9} ${y + o}h6" stroke="#e9d9a6" stroke-width="1.6"/>` : `<path d="M${x + o} ${y + 3}v6M${x + o} ${y + H - 9}v6" stroke="#e9d9a6" stroke-width="1.6"/>`; }
+        const cx = x + W / 2, cy = y + H / 2, dx = Math.min(W, H) * .24;
+        return s + `<rect x="${x + 9}" y="${y + 9}" width="${W - 18}" height="${H - 18}" rx="3" fill="#7a1f30"/><rect x="${x + 14}" y="${y + 14}" width="${W - 28}" height="${H - 28}" rx="2" fill="none" stroke="${GOLD}" stroke-width="3"/><rect x="${x + 20}" y="${y + 20}" width="${W - 40}" height="${H - 40}" rx="2" fill="#9e2a3a"/><path d="M${cx} ${cy - dx}L${cx + dx * 1.4} ${cy}L${cx} ${cy + dx}L${cx - dx * 1.4} ${cy}Z" fill="#1d2b5c" stroke="${GOLD}" stroke-width="2"/><circle cx="${cx}" cy="${cy}" r="${dx * .32}" fill="${GOLD}"/>`;
+      }
+      case 'bed': {
+        const v = H >= W; let s = shadow(x + 6, y + 6, W - 12, H - 12, 6) + `<rect x="${x + 6}" y="${y + 5}" width="${W - 12}" height="${H - 10}" rx="5" fill="url(#i-wood)" stroke="#3a2416" stroke-width="2.5"/>`;
+        if (v) s += `<rect x="${x + 12}" y="${y + 14}" width="${W - 24}" height="${H - 26}" rx="4" fill="#fbfaf6"/><rect x="${x + 18}" y="${y + 20}" width="${W - 36}" height="24" rx="8" fill="#ffffff" stroke="#c9c4d4" stroke-width="2"/><rect x="${x + 12}" y="${y + 54}" width="${W - 24}" height="${H - 66}" rx="4" fill="url(#i-cover)"/><rect x="${x + 16}" y="${y + 58}" width="${W - 32}" height="${H - 74}" rx="3" fill="none" stroke="${GOLD}" stroke-width="2"/><path d="M${x + 8} ${y + 10} H${x + W - 8}" stroke="#9e2a3a" stroke-width="7" opacity=".85"/>`;
+        else s += `<rect x="${x + 14}" y="${y + 12}" width="${W - 26}" height="${H - 24}" rx="4" fill="#fbfaf6"/><rect x="${x + 20}" y="${y + 18}" width="24" height="${H - 36}" rx="8" fill="#ffffff" stroke="#c9c4d4" stroke-width="2"/><rect x="${x + 54}" y="${y + 12}" width="${W - 66}" height="${H - 24}" rx="4" fill="url(#i-cover)"/><rect x="${x + 58}" y="${y + 16}" width="${W - 74}" height="${H - 32}" rx="3" fill="none" stroke="${GOLD}" stroke-width="2"/><path d="M${x + 10} ${y + 8} V${y + H - 8}" stroke="#9e2a3a" stroke-width="7" opacity=".85"/>`;
+        return s + [[x + 8, y + 8], [x + W - 8, y + 8], [x + 8, y + H - 8], [x + W - 8, y + H - 8]].map(([a, b]) => `<circle cx="${a}" cy="${b}" r="5.5" fill="url(#i-gold)" stroke="${GOLD_D}" stroke-width="1.5"/>`).join('');
+      }
+      case 'table': {
+        const cx = x + W / 2, cy = y + H / 2;
+        let s = shadow(x + 10, y + 10, W - 20, H - 20, 8) + `<rect x="${x + 10}" y="${y + 10}" width="${W - 20}" height="${H - 20}" rx="8" fill="url(#i-gold)" stroke="${GOLD_D}" stroke-width="2.5"/><rect x="${x + 16}" y="${y + 16}" width="${W - 32}" height="${H - 32}" rx="5" fill="url(#i-marble)"/><path d="M${x + 22} ${y + 30} q${(W - 44) / 3} 10 ${(W - 44) * .66} -2 M${x + 30} ${y + H - 26} q${(W - 60) / 2} -8 ${W - 60} 4" stroke="#c9c6c0" stroke-width="1.4" fill="none"/>`;
+        if ((it.r + it.c) % 2) s += [-10, 0, 10].map(d => `<circle cx="${cx + d}" cy="${cy}" r="4.5" fill="#fbf6e6" stroke="${GOLD_D}" stroke-width="1.2"/><circle cx="${cx + d}" cy="${cy}" r="1.6" fill="#f2a43a"/>`).join('') + `<path d="M${cx - 12} ${cy + 7} H${cx + 12}" stroke="${GOLD}" stroke-width="2.5"/>`;
+        else s += `<rect x="${cx - 13}" y="${cy - 9}" width="17" height="21" rx="1.5" fill="#fbf8ef" stroke="#a89a7a" stroke-width="1" transform="rotate(-8 ${cx} ${cy})"/><circle cx="${cx + 10}" cy="${cy + 4}" r="4.5" fill="#1c1c24"/><path d="M${cx + 10} ${cy + 3} L${cx + 20} ${cy - 13}" stroke="#f4f1ea" stroke-width="2"/>`;
+        return s;
+      }
+      case 'tv': return shadow(x + 10, y + 14, 80, 74, 6) +
+        `<rect x="${x + 10}" y="${y + 14}" width="80" height="74" rx="5" fill="url(#i-marble)" stroke="#8a8680" stroke-width="2.5"/><rect x="${x + 6}" y="${y + 10}" width="88" height="12" rx="3" fill="url(#i-marble)" stroke="#8a8680" stroke-width="2.5"/><path d="M${x + 26} ${y + 88} V${y + 44} Q${x + 50} ${y + 28} ${x + 74} ${y + 44} V${y + 88}Z" fill="#241a1a"/><path d="M${x + 36} ${y + 86} Q${x + 34} ${y + 66} ${x + 44} ${y + 58} Q${x + 44} ${y + 70} ${x + 50} ${y + 72} Q${x + 50} ${y + 56} ${x + 58} ${y + 50} Q${x + 58} ${y + 66} ${x + 66} ${y + 72} Q${x + 68} ${y + 80} ${x + 64} ${y + 86}Z" fill="url(#i-fire)"/><path d="M${x + 10} ${y + 22} H${x + 90}" stroke="${GOLD}" stroke-width="2"/>`;
+      case 'plant': {
+        const cx = x + 50, cy = y + 50;
+        let s = `<rect x="${cx - 30}" y="${cy - 30}" width="60" height="60" rx="6" fill="url(#i-wood)" stroke="#3a2416" stroke-width="2.5"/><path d="M${cx - 30} ${cy - 12} H${cx + 30} M${cx - 30} ${cy + 12} H${cx + 30}" stroke="#2a2a30" stroke-width="2.5"/><circle cx="${cx + 3}" cy="${cy + 5}" r="33" fill="#120c18" opacity=".18"/><circle cx="${cx}" cy="${cy}" r="33" fill="url(#i-crown)" stroke="#24481f" stroke-width="2"/>`;
+        [[-14, -12, 11], [12, -14, 12], [16, 10, 11], [-12, 14, 12], [0, 0, 12]].forEach(([dx, dy, r]) => s += `<circle cx="${cx + dx}" cy="${cy + dy}" r="${r}" fill="#4f8f48" opacity=".75"/>`);
+        [[-16, -4], [8, -18], [18, 4], [-4, 18], [4, -2], [-20, 12], [14, 18]].forEach(([dx, dy]) => s += `<circle cx="${cx + dx}" cy="${cy + dy}" r="4.2" fill="#f29a2e" stroke="#b8641c" stroke-width="1"/>`);
+        return s;
+      }
+      case 'shelf': {
+        let s = shadow(x + 10, y + 8, 80, 84, 4) + `<rect x="${x + 10}" y="${y + 8}" width="80" height="84" rx="4" fill="url(#i-wood)" stroke="#3a2416" stroke-width="2.5"/><path d="M${x + 10} ${y + 14} H${x + 90}" stroke="${GOLD}" stroke-width="3"/>`;
+        const cols = ['#9e2a3a', '#1d2b5c', '#d9b45a', '#3e6a4a', '#7a5a8a', '#e6dccb'];
+        for (let row = 0; row < 3; row++) { const sy = y + 20 + row * 24; s += `<rect x="${x + 16}" y="${sy}" width="68" height="20" fill="#2a1a12"/>`; for (let b = 0; b < 8; b++) if ((b * 3 + row) % 5) s += `<rect x="${x + 18 + b * 8}" y="${sy + 3 + ((b + row) % 3)}" width="6" height="${17 - ((b + row) % 3)}" fill="${cols[(b + row * 2) % cols.length]}"/>`; }
+        return s;
+      }
+      case 'box': return shadow(x + 12, y + 16, 76, 68, 6) +
+        `<rect x="${x + 12}" y="${y + 16}" width="76" height="68" rx="6" fill="url(#i-wood)" stroke="#3a2416" stroke-width="2.5"/><path d="M${x + 30} ${y + 16} V${y + 84} M${x + 70} ${y + 16} V${y + 84}" stroke="#3a3a44" stroke-width="5"/><path d="M${x + 12} ${y + 50} H${x + 88}" stroke="#2a1a12" stroke-width="1.5"/><rect x="${x + 44}" y="${y + 44}" width="12" height="14" rx="2" fill="url(#i-gold)" stroke="${GOLD_D}" stroke-width="1.2"/><circle cx="${x + 50}" cy="${y + 50}" r="1.8" fill="#2a1a12"/>`;
+    }
+    return '';
+  }
+  function windowSvg(w) {
+    const x = w.c * 100, y = w.r * 100, hz = w.s === 'n' || w.s === 's', base = hz ? (w.s === 'n' ? y : y + 100) : (w.s === 'w' ? x : x + 100);
+    const r = hz ? { x: x + 14, y: base - 10, w: 72, h: 20 } : { x: base - 10, y: y + 14, w: 20, h: 72 };
+    const mull = hz ? `M${x + 50} ${base - 10}v20M${x + 14} ${base}h72` : `M${base - 10} ${y + 50}h20M${base} ${y + 14}v72`;
+    return `<rect x="${r.x}" y="${r.y}" width="${r.w}" height="${r.h}" rx="3" fill="url(#i-glass)" stroke="${GOLD}" stroke-width="4"/><path d="${mull}" stroke="#ffffff" stroke-width="2.4"/>`;
+  }
+  function floorFill(kind) { return `url(#f-${kind || 'parquet'})`; }
+  function iconSvg(t) {
+    if (t === 'window') return `<svg viewBox="0 0 100 100" aria-hidden="true">${DEFS}<rect width="100" height="100" fill="url(#f-parquet)"/><path d="M0 50h100" stroke="${NAVY}" stroke-width="8"/>${windowSvg({ r: -.5, c: 0, s: 's' })}</svg>`;
+    if (t === 'floor') return `<svg viewBox="0 0 100 100" aria-hidden="true">${DEFS}<rect width="100" height="100" fill="url(#f-parquet)"/></svg>`;
+    return `<svg viewBox="0 0 100 100" aria-hidden="true">${DEFS}<rect width="100" height="100" fill="url(#f-parquet)"/>${itemSvg({ t, r: 0, c: 0 })}</svg>`;
+  }
+  return { portrait, itemSvg, windowSvg, iconSvg, floorFill, DEFS, FLOOR, mix };
+})();
+
+</script>
+<script>
+{
+const CAST={"minikh":{"name":"Миних","gen":"Миниха","ins":"Минихом","tag":"Ми","g":"m","role":"фельдмаршал","age":2,"face":"long","hair":"wigM","hairCol":"#efece6","eye":"#4a6a8a","nose":"long","costume":"uniform","coat":"#2f5a3a","facing":"#b03030","sash":"#3d6fb5","star":1},"manshteyn":{"name":"Манштейн","gen":"Манштейна","ins":"Манштейном","tag":"Ма","g":"m","role":"адъютант Миниха","age":0,"face":"oval","hair":"natural","hairCol":"#6a4a2a","eye":"#4a5a6a","nose":"straight","costume":"uniform","coat":"#2f5a3a","facing":"#b03030","hat":1},"annaL":{"name":"Анна Леопольдовна","gen":"Анны Леопольдовны","ins":"Анной Леопольдовной","tag":"АЛ","g":"f","role":"мать императора","age":0,"face":"oval","hair":"darkF","hairCol":"#3a2a20","eye":"#3a2a20","nose":"straight","costume":"dress","coat":"#d9a3b5","pearls":1},"biron":{"name":"Бирон","gen":"Бирона","ins":"Бироном","tag":"Би","g":"m","role":"регент","age":2,"face":"broad","hair":"wigM","hairCol":"#e8e4dc","eye":"#5a4a3a","nose":"straight","costume":"regent","coat":"#7a2430","ermine":1,"sash":"#3d6fb5","star":1,"chin":1},"elizaveta":{"name":"Елизавета Петровна","gen":"Елизаветы Петровны","ins":"Елизаветой Петровной","tag":"Ел","g":"f","role":"цесаревна","age":1,"face":"round","hair":"blondF","hairCol":"#e3c48c","eye":"#4a7ab5","nose":"straight","costume":"cuirass","coat":"#c9ced8","sash":"#3d6fb5","cheeks":1},"lestok":{"name":"Лесток","gen":"Лестока","ins":"Лестоком","tag":"Ле","g":"m","role":"лейб-медик","age":1,"face":"round","hair":"wigM","hairCol":"#e9e6e0","eye":"#5a4a3a","nose":"snub","costume":"doctor","coat":"#2a2a34"},"shetardi":{"name":"Шетарди","gen":"Шетарди","ins":"Шетарди","tag":"Ше","g":"m","role":"французский посол","age":1,"face":"oval","hair":"wigM","hairCol":"#f0ede6","eye":"#3a5a7a","nose":"straight","costume":"court","coat":"#7ea0c8","jabot":1,"mouche":1},"vorontsov":{"name":"Михаил Воронцов","gen":"Михаила Воронцова","ins":"Михаилом Воронцовым","tag":"Во","g":"m","role":"камер-юнкер","age":0,"face":"long","hair":"wigM","hairCol":"#e6e2da","eye":"#5a6a5a","nose":"long","costume":"court","coat":"#3e6a4a"},"arazum":{"name":"Алексей Разумовский","gen":"Алексея Разумовского","ins":"Алексеем Разумовским","tag":"АР","g":"m","role":"фаворит цесаревны","age":0,"face":"oval","hair":"natural","hairCol":"#2a1e18","eye":"#2a1e18","nose":"straight","costume":"court","coat":"#8a2a3a","brows":1},"aorlov":{"name":"Алексей Орлов","gen":"Алексея Орлова","ins":"Алексеем Орловым","tag":"АО","g":"m","role":"гвардеец","age":0,"face":"broad","hair":"natural","hairCol":"#5a3a22","eye":"#4a3a2a","nose":"straight","costume":"uniform","coat":"#2f5a3a","facing":"#b03030","scar":1},"gorlov":{"name":"Григорий Орлов","gen":"Григория Орлова","ins":"Григорием Орловым","tag":"ГО","g":"m","role":"гвардейский офицер","age":0,"face":"oval","hair":"wigM","hairCol":"#ece8e0","eye":"#5a4a3a","nose":"straight","costume":"uniform","coat":"#2f5a3a","facing":"#b03030","smile":1},"ekaterina":{"name":"Екатерина II","gen":"Екатерины II","ins":"Екатериной II","tag":"Ек","g":"f","role":"императрица","age":1,"face":"round","hair":"wigF","hairCol":"#ece8e0","eye":"#4a7ab5","nose":"straight","costume":"dress","coat":"#f0ece2","sash":"#3d6fb5","star":1,"crown":"crown"},"dashkova":{"name":"Екатерина Дашкова","gen":"Екатерины Дашковой","ins":"Екатериной Дашковой","tag":"Да","g":"f","role":"княгиня","age":0,"face":"oval","hair":"darkF","hairCol":"#4a3226","eye":"#5a4030","nose":"straight","costume":"uniform","coat":"#2f5a3a","facing":"#b03030"},"panin":{"name":"Никита Панин","gen":"Никиты Панина","ins":"Никитой Паниным","tag":"Пн","g":"m","role":"воспитатель наследника","age":2,"face":"round","hair":"wigBig","hairCol":"#f2efea","eye":"#5a5a6a","nose":"snub","costume":"court","coat":"#6a4a2a","chin":1,"star":1},"krazum":{"name":"Кирилл Разумовский","gen":"Кирилла Разумовского","ins":"Кириллом Разумовским","tag":"КР","g":"m","role":"гетман","age":1,"face":"long","hair":"natural","hairCol":"#2a1e18","eye":"#3a2a20","nose":"straight","costume":"court","coat":"#2f4a8a","sash":"#3d6fb5","brows":1},"baryat":{"name":"Фёдор Барятинский","gen":"Фёдора Барятинского","ins":"Фёдором Барятинским","tag":"Ба","g":"m","role":"князь, гвардеец","age":0,"face":"oval","hair":"wigM","hairCol":"#e6e2da","eye":"#4a5a6a","nose":"hook","costume":"uniform","coat":"#2f5a3a","facing":"#b03030"},"petr3":{"name":"Пётр III","gen":"Петра III","ins":"Петром III","tag":"П3","g":"m","role":"император","age":0,"face":"long","hair":"wigM","hairCol":"#ece8e0","eye":"#5a7aa0","nose":"long","costume":"uniform","coat":"#2a3a6a","facing":"#d8c27a","sash":"#3d6fb5","star":1},"palen":{"name":"Пётр Пален","gen":"Петра Палена","ins":"Петром Паленом","tag":"Пл","g":"m","role":"военный губернатор","age":2,"face":"long","hair":"wigM","hairCol":"#efece6","eye":"#4a5a6a","nose":"long","costume":"uniform","coat":"#2f5a3a","facing":"#b03030","star":1},"pzubov":{"name":"Платон Зубов","gen":"Платона Зубова","ins":"Платоном Зубовым","tag":"ПЗ","g":"m","role":"князь","age":0,"face":"oval","hair":"wigM","hairCol":"#ece8e0","eye":"#3a4a6a","nose":"straight","costume":"court","coat":"#9fbad8","sash":"#3d6fb5","star":1,"smile":1},"nzubov":{"name":"Николай Зубов","gen":"Николая Зубова","ins":"Николаем Зубовым","tag":"НЗ","g":"m","role":"генерал","age":1,"face":"broad","hair":"natural","hairCol":"#7a5a3a","eye":"#4a3a2a","nose":"straight","costume":"uniform","coat":"#2f5a3a","facing":"#b03030","chin":1},"bennigsen":{"name":"Леонтий Беннигсен","gen":"Леонтия Беннигсена","ins":"Леонтием Беннигсеном","tag":"Бе","g":"m","role":"генерал","age":2,"face":"long","hair":"wigM","hairCol":"#e6e2da","eye":"#5a6a7a","nose":"hook","costume":"uniform","coat":"#2e3a52","facing":"#e8e2d0"},"yashvil":{"name":"Владимир Яшвиль","gen":"Владимира Яшвиля","ins":"Владимиром Яшвилем","tag":"Яш","g":"m","role":"князь, артиллерист","age":0,"face":"oval","hair":"natural","hairCol":"#1e1612","eye":"#2a1e18","nose":"hook","costume":"uniform","coat":"#2a2a2e","facing":"#b03030","brows":1},"talyzin":{"name":"Пётр Талызин","gen":"Петра Талызина","ins":"Петром Талызиным","tag":"Та","g":"m","role":"генерал","age":1,"face":"oval","hair":"wigM","hairCol":"#e9e6e0","eye":"#4a5a6a","nose":"straight","costume":"uniform","coat":"#2f5a3a","facing":"#b03030","hat":1},"mariaf":{"name":"Мария Фёдоровна","gen":"Марии Фёдоровны","ins":"Марией Фёдоровной","tag":"МФ","g":"f","role":"императрица","age":1,"face":"round","hair":"wigF","hairCol":"#efe9dd","eye":"#5a8ab5","nose":"straight","costume":"dress","coat":"#9fb6d8","crown":"diadem","pearls":1},"gagarina":{"name":"Анна Гагарина","gen":"Анны Гагариной","ins":"Анной Гагариной","tag":"Га","g":"f","role":"княгиня","age":0,"face":"oval","hair":"darkF","hairCol":"#1e1612","eye":"#2a1e18","nose":"straight","costume":"dress","coat":"#b8404e","earrings":1},"pavel":{"name":"Павел I","gen":"Павла I","ins":"Павлом I","tag":"П1","g":"m","role":"император","age":1,"face":"broad","hair":"wigM","hairCol":"#ece8e0","eye":"#4a6a8a","nose":"snub","costume":"uniform","coat":"#24402e","facing":"#b03030","sash":"#3d6fb5","star":1,"maltese":1}};
+const LEVELS=[{"id":"y1740","n":4,"year":"1740","title":"Летний дворец","name":"Ночь регента","date":"ночь на 9 ноября 1740 года","intro":"Гвардейцы вошли в Летний дворец. Регента Бирона арестовали — но кто был с ним наедине?","history":"В ноябре 1740 года фельдмаршал Миних сверг регента Бирона, правившего от имени младенца-императора Ивана VI. Арестовывать Бирона ночью в его спальне Миних отправил своего адъютанта Христофора Манштейна с гренадерами. Правительницей стала мать императора, Анна Леопольдовна.","verdict":"Манштейн с гренадерами вошёл в опочивальню и арестовал регента. Власть перешла к Анне Леопольдовне.","victimWord":"Арестован","easy":true,"rooms":["AABB","AABB","AAAB","AAAB"],"roomNames":{"A":{"name":"Караульная","loc":"в караульной","label":[0,1],"floor":"stone"},"B":{"name":"Опочивальня","loc":"в опочивальне","label":[2,3],"floor":"parquet"}},"items":[{"t":"table","r":0,"c":0},{"t":"rug","r":1,"c":0,"w":2},{"t":"armchair","r":2,"c":1},{"t":"plant","r":3,"c":2},{"t":"bed","r":0,"c":3,"h":2},{"t":"box","r":3,"c":3}],"windows":[{"r":0,"c":2,"s":"n"},{"r":2,"c":3,"s":"e"}],"people":[{"id":"minikh","victim":false,"role":"фельдмаршал","clues":[{"k":"south","of":"annaL"},{"k":"east","of":"annaL"}]},{"id":"manshteyn","victim":false,"role":"адъютант Миниха","clues":[{"k":"item","t":"bed"},{"k":"row","v":0}]},{"id":"annaL","victim":false,"role":"мать императора","clues":[{"k":"rowIs","v":2}]},{"id":"biron","victim":true,"role":"регент","clues":[]}],"global":[{"k":"noEmptyRooms"}],"solution":{"minikh":[3,1],"manshteyn":[0,3],"annaL":[2,0],"biron":[1,2]},"killer":"manshteyn","order":["minikh","manshteyn","annaL","biron"],"rounds":2},{"id":"y1741","n":6,"year":"1741","title":"Зимний дворец","name":"«Сестрица, пора вставать!»","date":"ночь на 25 ноября 1741 года","intro":"Цесаревна Елизавета с гренадерами вошла в Зимний дворец. Кто разбудил правительницу?","history":"В ночь на 25 ноября 1741 года Елизавета Петровна с ротой гренадеров Преображенского полка заняла Зимний дворец. Переворот готовили лейб-медик Лесток и её приближённые; французский посол Шетарди, по слухам, помогал деньгами. Правительницу Анну Леопольдовну, по преданию, разбудила сама Елизавета.","verdict":"«Сестрица, пора вставать!» — по преданию, так Елизавета разбудила Анну Леопольдовну.","victimWord":"Свергнута","easy":true,"rooms":["AAABBB","AAABBB","CCAABB","CCAADD","CCDDDD","CCDDDD"],"roomNames":{"A":{"name":"Аванзал","loc":"в аванзале","label":[0,0],"floor":"checker"},"B":{"name":"Кабинет","loc":"в кабинете","label":[0,4],"floor":"parquet"},"C":{"name":"Караульная","loc":"в караульной","label":[2,0],"floor":"stone"},"D":{"name":"Опочивальня","loc":"в опочивальне","label":[3,4],"floor":"parquet2"}},"items":[{"t":"table","r":0,"c":1},{"t":"rug","r":1,"c":1,"w":2},{"t":"armchair","r":1,"c":0},{"t":"armchair","r":3,"c":3},{"t":"plant","r":3,"c":2},{"t":"table","r":1,"c":3,"w":2},{"t":"shelf","r":0,"c":5},{"t":"tv","r":2,"c":5},{"t":"armchair","r":0,"c":3},{"t":"table","r":3,"c":0,"h":2},{"t":"box","r":5,"c":1},{"t":"rug","r":4,"c":3,"w":2,"h":2},{"t":"bed","r":4,"c":5,"h":2},{"t":"plant","r":3,"c":5},{"t":"armchair","r":5,"c":2}],"windows":[{"r":0,"c":0,"s":"n"},{"r":5,"c":4,"s":"s"},{"r":4,"c":0,"s":"w"}],"people":[{"id":"elizaveta","victim":false,"role":"цесаревна","clues":[{"k":"only","t":"armchair"}]},{"id":"lestok","victim":false,"role":"лейб-медик","clues":[{"k":"roomWith","t":"table"}]},{"id":"shetardi","victim":false,"role":"французский посол","clues":[{"k":"east","of":"elizaveta"},{"k":"alone","with":"vorontsov","room":"A"}]},{"id":"vorontsov","victim":false,"role":"камер-юнкер","clues":[{"k":"adj","t":"armchair"}]},{"id":"arazum","victim":false,"role":"фаворит цесаревны","clues":[{"k":"west","of":"elizaveta"},{"k":"rowIs","v":3}]},{"id":"annaL","victim":true,"role":"правительница","clues":[]}],"global":[],"solution":{"elizaveta":[5,2],"lestok":[1,5],"shetardi":[2,3],"vorontsov":[0,0],"arazum":[3,1],"annaL":[4,4]},"killer":"elizaveta","order":["elizaveta","arazum","lestok","shetardi","vorontsov","annaL"],"rounds":3},{"id":"y1762","n":8,"year":"1762","title":"Ропша","name":"Отречение","date":"июль 1762 года","intro":"Отрёкшегося Петра III увезли в Ропшу под охраной. Кто был с ним наедине?","history":"28 июня 1762 года гвардия провозгласила императрицей Екатерину II; переворот готовили братья Орловы, Никита Панин, Кирилл Разумовский и княгиня Дашкова. Пётр III отрёкся и был отправлен в Ропшу под охраной Алексея Орлова, где через несколько дней умер.","verdict":"Петра III в Ропше охранял Алексей Орлов. Обстоятельства смерти императора спорны до сих пор.","victimWord":"Под стражей","easy":false,"rooms":["AAABBCCC","AAABBCCC","AAABBCCC","DDABBEEE","DDDDFEEE","DDDDFFFF","GGDDFFFF","GGDDFFFF"],"roomNames":{"A":{"name":"Гостиная","loc":"в гостиной","label":[0,1],"floor":"parquet"},"B":{"name":"Вестибюль","loc":"в вестибюле","label":[3,3],"floor":"checker"},"C":{"name":"Опочивальня","loc":"в опочивальне","label":[1,6],"floor":"parquet2"},"D":{"name":"Столовая","loc":"в столовой","label":[5,1],"floor":"oak"},"E":{"name":"Кабинет","loc":"в кабинете","label":[4,6],"floor":"parquet"},"F":{"name":"Караульная","loc":"в караульной","label":[5,7],"floor":"stone"},"G":{"name":"Гардероб","loc":"в гардеробе","label":[6,0],"floor":"oak"}},"items":[{"t":"armchair","r":0,"c":0},{"t":"tv","r":0,"c":2},{"t":"rug","r":1,"c":0,"w":2},{"t":"table","r":2,"c":1},{"t":"plant","r":3,"c":2},{"t":"shelf","r":0,"c":3},{"t":"rug","r":1,"c":3,"h":2},{"t":"box","r":3,"c":4},{"t":"bed","r":0,"c":6,"w":2},{"t":"armchair","r":2,"c":7},{"t":"plant","r":2,"c":5},{"t":"table","r":4,"c":1,"w":2},{"t":"shelf","r":3,"c":0},{"t":"plant","r":7,"c":3},{"t":"table","r":3,"c":6,"w":2},{"t":"armchair","r":4,"c":7},{"t":"tv","r":4,"c":5},{"t":"box","r":7,"c":7},{"t":"table","r":5,"c":5,"w":2},{"t":"rug","r":6,"c":4,"h":2},{"t":"armchair","r":6,"c":7},{"t":"rug","r":7,"c":0,"w":2},{"t":"box","r":6,"c":1}],"windows":[{"r":0,"c":5,"s":"n"},{"r":3,"c":7,"s":"e"},{"r":7,"c":6,"s":"s"},{"r":2,"c":2,"s":"e"}],"people":[{"id":"aorlov","victim":false,"role":"гвардеец","clues":[{"k":"col","v":0}]},{"id":"gorlov","victim":false,"role":"гвардейский офицер","clues":[{"k":"roomWith","t":"tv"},{"k":"south","of":"baryat"}]},{"id":"ekaterina","victim":false,"role":"императрица","clues":[{"k":"north","of":"dashkova"}]},{"id":"dashkova","victim":false,"role":"княгиня","clues":[{"k":"mateCount","g":"f","n":1},{"k":"sameRoom","with":"panin"}]},{"id":"panin","victim":false,"role":"воспитатель наследника","clues":[{"k":"colIs","v":4},{"k":"rowIs","v":6}]},{"id":"krazum","victim":false,"role":"гетман","clues":[{"k":"adj","t":"bed"}]},{"id":"baryat","victim":false,"role":"князь, гвардеец","clues":[{"k":"colIs","v":3}]},{"id":"petr3","victim":true,"role":"император","clues":[]}],"global":[],"solution":{"aorlov":[4,0],"gorlov":[2,2],"ekaterina":[5,7],"dashkova":[7,6],"panin":[6,4],"krazum":[0,5],"baryat":[1,3],"petr3":[3,1]},"killer":"aorlov","order":["panin","ekaterina","gorlov","baryat","aorlov","dashkova","krazum","petr3"],"rounds":5},{"id":"y1801","n":9,"year":"1801","title":"Михайловский замок","name":"Последняя ночь императора","date":"ночь на 12 марта 1801 года","intro":"Заговорщики поднялись к спальне императора. Кто остался с Павлом наедине?","history":"В ночь на 12 марта 1801 года группа офицеров во главе с Паленом и Беннигсеном проникла в спальню Павла I в Михайловском замке. Император был убит; по большинству рассказов, первым ударил Николай Зубов. На престол взошёл Александр I.","verdict":"По большинству рассказов, первым ударил императора Николай Зубов.","victimWord":"Убит","easy":false,"rooms":["AAAABBCCC","AAAABBCCC","AADDBBCCC","EEDDBBFFF","EEDDDDFFF","EEEEDDFFF","GGGEHHHHI","GGGEHHHHI","GGGGHHHHI"],"roomNames":{"A":{"name":"Библиотека","loc":"в библиотеке","label":[0,2],"floor":"parquet"},"B":{"name":"Галерея","loc":"в галерее","label":[3,5],"floor":"checker"},"C":{"name":"Опочивальня","loc":"в опочивальне","label":[2,7],"floor":"parquet2"},"D":{"name":"Тронный зал","loc":"в тронном зале","label":[5,4],"floor":"marble"},"E":{"name":"Покои императрицы","loc":"в покоях императрицы","label":[3,0],"floor":"parquet2"},"F":{"name":"Овальный салон","loc":"в овальном салоне","label":[3,7],"floor":"oak"},"G":{"name":"Столовая","loc":"в столовой","label":[8,1],"floor":"oak"},"H":{"name":"Караульня","loc":"в караульне","label":[8,6],"floor":"stone"},"I":{"name":"Лестница","loc":"на потайной лестнице","label":[7,8],"floor":"stone"}},"items":[{"t":"shelf","r":0,"c":0},{"t":"shelf","r":0,"c":1},{"t":"armchair","r":0,"c":3},{"t":"rug","r":1,"c":2,"w":2},{"t":"table","r":2,"c":0},{"t":"plant","r":0,"c":5},{"t":"rug","r":1,"c":4,"w":2,"h":2},{"t":"box","r":3,"c":4},{"t":"tv","r":0,"c":6},{"t":"bed","r":0,"c":7,"w":2},{"t":"armchair","r":2,"c":8},{"t":"plant","r":2,"c":6},{"t":"plant","r":2,"c":2},{"t":"rug","r":3,"c":2,"w":2,"h":2},{"t":"armchair","r":4,"c":5},{"t":"box","r":5,"c":5},{"t":"tv","r":3,"c":0},{"t":"armchair","r":4,"c":1},{"t":"rug","r":5,"c":1,"w":2},{"t":"plant","r":7,"c":3},{"t":"table","r":3,"c":7,"w":2},{"t":"armchair","r":4,"c":6},{"t":"rug","r":5,"c":7,"w":2},{"t":"table","r":6,"c":1,"h":2},{"t":"armchair","r":6,"c":0},{"t":"armchair","r":7,"c":2},{"t":"plant","r":8,"c":3},{"t":"table","r":7,"c":5,"w":2},{"t":"box","r":6,"c":7},{"t":"shelf","r":8,"c":4},{"t":"box","r":6,"c":8},{"t":"box","r":8,"c":8}],"windows":[{"r":0,"c":2,"s":"n"},{"r":1,"c":8,"s":"e"},{"r":4,"c":8,"s":"e"},{"r":7,"c":0,"s":"w"},{"r":8,"c":6,"s":"s"},{"r":4,"c":1,"s":"e"}],"people":[{"id":"palen","victim":false,"role":"военный губернатор","clues":[{"k":"west","of":"yashvil"},{"k":"item","t":"armchair"}]},{"id":"pzubov","victim":false,"role":"князь","clues":[{"k":"adj","t":"armchair"},{"k":"only","t":"rug"}]},{"id":"nzubov","victim":false,"role":"генерал","clues":[{"k":"adj","t":"plant"}]},{"id":"bennigsen","victim":false,"role":"генерал","clues":[{"k":"rowIs","v":4},{"k":"colIs","v":6}]},{"id":"yashvil","victim":false,"role":"князь, артиллерист","clues":[{"k":"south","of":"nzubov"}]},{"id":"talyzin","victim":false,"role":"генерал","clues":[{"k":"east","of":"mariaf"}]},{"id":"mariaf","victim":false,"role":"императрица","clues":[{"k":"item","t":"armchair"},{"k":"sameRoom","with":"talyzin"}]},{"id":"gagarina","victim":false,"role":"княгиня","clues":[{"k":"room","room":"H"}]},{"id":"pavel","victim":true,"role":"император","clues":[]}],"global":[],"solution":{"palen":[0,3],"pzubov":[5,1],"nzubov":[2,7],"bennigsen":[4,6],"yashvil":[3,5],"talyzin":[8,2],"mariaf":[6,0],"gagarina":[7,4],"pavel":[1,8]},"killer":"nzubov","order":["bennigsen","palen","pzubov","mariaf","nzubov","yashvil","gagarina","talyzin","pavel"],"rounds":6}];
+const ITEMS = {armchair:{n:'Кресло',occ:true,ins:'с креслом'}, rug:{n:'Ковёр',occ:true,ins:'с ковром'}, bed:{n:'Кровать',occ:true,ins:'с кроватью'},
+  table:{n:'Стол',occ:false,ins:'со столом'}, tv:{n:'Камин',occ:false,ins:'с камином'}, plant:{n:'Кадка с деревом',occ:false,ins:'с кадкой'},
+  shelf:{n:'Шкаф',occ:false,ins:'со шкафом'}, box:{n:'Сундук',occ:false,ins:'с сундуком'}};
+const DIRS = {n:[-1,0],s:[1,0],w:[0,-1],e:[0,1]};
+const ORD = ['первом','втором','третьем','четвёртом','пятом','шестом','седьмом','восьмом','девятом'], vo=i=>i===1?'во ':'в ';
+const $=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const XM='<svg class="xm" viewBox="0 0 10 10" aria-hidden="true"><path d="M2 2l6 6M8 2L2 8" stroke="#141c36" stroke-width="1.7" stroke-linecap="round"/></svg>';
+
+/* ---------- ночная сцена: звёзды, набережная с дворцами, отражения ---------- */
+{
+  let sd=11; const r=()=>(sd=(sd*16807)%2147483647)/2147483647;
+  let st='';for(let i=0;i<150;i++){const x=r()*1600,y=r()*600,s=r()<.1?2.2:.6+r()*1.2;st+=`<circle cx="${x.toFixed(0)}" cy="${y.toFixed(0)}" r="${s.toFixed(1)}" fill="#fff" opacity="${(.4+r()*.6).toFixed(2)}"${r()<.45?` class="tw" style="animation-delay:-${(r()*5).toFixed(1)}s"`:''}/>`;}
+  $('stars').innerHTML=st;
+  // силуэт набережной: дворцы с фронтонами, купола, шпиль; часть окон горит
+  let c='',refl='',x=-10;const base=862;
+  while(x<1620){const w=90+r()*170,h=70+r()*70,top=base-h;
+    c+=`<rect x="${x.toFixed(0)}" y="${top.toFixed(0)}" width="${w.toFixed(0)}" height="${h.toFixed(0)}" fill="#0b1126"/>`;
+    if(r()<.55)c+=`<path d="M${(x+w*.3).toFixed(0)} ${top.toFixed(0)}L${(x+w*.5).toFixed(0)} ${(top-22).toFixed(0)}L${(x+w*.7).toFixed(0)} ${top.toFixed(0)}Z" fill="#0b1126"/>`;
+    if(r()<.18){const cx=x+w/2;c+=`<rect x="${(cx-12).toFixed(0)}" y="${(top-40).toFixed(0)}" width="24" height="40" fill="#0b1126"/><path d="M${(cx-16).toFixed(0)} ${(top-40).toFixed(0)}Q${cx.toFixed(0)} ${(top-80).toFixed(0)} ${(cx+16).toFixed(0)} ${(top-40).toFixed(0)}Z" fill="#0b1126"/><path d="M${cx.toFixed(0)} ${(top-74).toFixed(0)}v-18" stroke="#F2C46D" stroke-width="2"/>`;}
+    if(r()<.08){const cx=x+w/2;c+=`<path d="M${(cx-3).toFixed(0)} ${(top-30).toFixed(0)}L${cx.toFixed(0)} ${(top-190).toFixed(0)}L${(cx+3).toFixed(0)} ${(top-30).toFixed(0)}Z" fill="#F2C46D" opacity=".85"/><rect x="${(cx-14).toFixed(0)}" y="${(top-34).toFixed(0)}" width="28" height="34" fill="#0b1126"/>`;}
+    for(let row=0;row<2;row++)for(let wx=x+10;wx<x+w-14;wx+=18){const on=r()<.32;c+=`<rect x="${wx.toFixed(0)}" y="${(top+14+row*26).toFixed(0)}" width="8" height="14" rx="3" fill="${on?'#F2C46D':'#17204a'}"${on?` class="lit" style="animation-delay:-${(r()*6).toFixed(1)}s" opacity=".9"`:''}/>`;if(on&&row===0)refl+=`<rect class="wave" x="${wx.toFixed(0)}" y="${(base+10+r()*80).toFixed(0)}" width="${(8+r()*14).toFixed(0)}" height="2" fill="#F2C46D" opacity=".5" style="animation-delay:-${(r()*5).toFixed(1)}s"/>`;}
+    x+=w+r()*6;}
+  $('city').innerHTML=c;$('refl').innerHTML=refl;
+}
+
+function prep(L){
+  const N=L.n,cells=[];
+  for(let r=0;r<N;r++){cells.push([]);for(let c=0;c<N;c++)cells[r].push({r,c,room:L.rooms[r][c],item:null,win:false});}
+  L.items.forEach(it=>{for(let dr=0;dr<(it.h||1);dr++)for(let dc=0;dc<(it.w||1);dc++)cells[it.r+dr][it.c+dc].item=it.t;});
+  L.windows.forEach(w=>{cells[w.r][w.c].win=true;const [dr,dc]=DIRS[w.s],r2=w.r+dr,c2=w.c+dc;if(r2>=0&&r2<N&&c2>=0&&c2<N)cells[r2][c2].win=true;});
+  cells.flat().forEach(x=>x.occ=!x.item||ITEMS[x.item].occ);
+  const people=L.people.map(p=>({...CAST[p.id],...p}));
+  return {...L,cells,people,byId:Object.fromEntries(people.map(p=>[p.id,p])),roomIds:[...new Set(L.rooms.join(''))]};
+}
+function clueText(P,p,k){
+  const f=!!p&&p.g==='f',On=f?'Она':'Он',byl=f?'была':'был',loc=id=>P.roomNames[id].loc,ins=id=>P.byId[id].ins,gen=id=>P.byId[id].gen;
+  switch(k.k){
+    case 'item':return k.t==='armchair'?`${On} ${f?'сидела':'сидел'} в кресле.`:k.t==='rug'?`${On} ${f?'стояла':'стоял'} на ковре.`:`${On} ${byl} на кровати.`;
+    case 'only':return k.t==='armchair'?`${On} ${f?'единственная сидела':'единственный сидел'} в кресле.`:k.t==='rug'?`${On} ${f?'единственная стояла':'единственный стоял'} на ковре.`:`${On} ${f?'единственная лежала':'единственный лежал'} на кровати.`;
+    case 'adj':return `${On} ${byl} рядом ${ITEMS[k.t].ins}.`;
+    case 'window':return `${On} ${byl} у окна.`;
+    case 'room':return `${On} ${byl} ${loc(k.room)}.`;
+    case 'roomWith':return `${On} ${byl} в комнате ${ITEMS[k.t].ins}.`;
+    case 'row':return `${On} ${byl} ${k.v===0?'в верхнем ряду':'в нижнем ряду'}.`;
+    case 'col':return `${On} ${byl} ${k.v===0?'в левом столбце':'в правом столбце'}.`;
+    case 'rowIs':return `${On} ${byl} ${vo(k.v)}${ORD[k.v]} ряду.`;
+    case 'colIs':return `${On} ${byl} ${vo(k.v)}${ORD[k.v]} столбце.`;
+    case 'west':return `${On} ${byl} западнее ${gen(k.of)}.`;
+    case 'east':return `${On} ${byl} восточнее ${gen(k.of)}.`;
+    case 'north':return `${On} ${byl} севернее ${gen(k.of)}.`;
+    case 'south':return `${On} ${byl} южнее ${gen(k.of)}.`;
+    case 'alone':return `${On} ${byl} ${k.room?loc(k.room)+' ':''}наедине с ${ins(k.with)}.`;
+    case 'noGender':return f?'В её комнате не было мужчин.':'В его комнате не было женщин.';
+    case 'mateCount':return f?(k.g==='f'?'Вместе с ней в комнате была ещё одна женщина.':'Вместе с ней в комнате был один мужчина.'):(k.g==='m'?'Вместе с ним в комнате был ещё один мужчина.':'Вместе с ним в комнате была одна женщина.');
+    case 'sameRoom':return `${On} ${byl} в одной комнате с ${ins(k.with)}.`;
+    case 'victim':return `${P.victimWord}. ${f?'Была':'Был'} наедине с заговорщиком.`;
+    case 'noEmptyRooms':return 'Пустых комнат не было.';
+  }
+  return '';
+}
+function cluesText(P,p,ks){
+  const REL={west:'западнее',east:'восточнее',north:'севернее',south:'южнее'},pre=p&&p.g==='f'?'Она была ':'Он был ';
+  if(ks.length===2&&REL[ks[0].k]&&REL[ks[1].k]&&ks[0].of===ks[1].of)return `${pre}${REL[ks[0].k]} и ${REL[ks[1].k]} ${P.byId[ks[0].of].gen}.`;
+  const out=[];for(const k of ks){const t=clueText(P,p,k),last=out[out.length-1];
+    if(last&&last.startsWith(pre)&&t.startsWith(pre)&&!last.includes(' и '))out[out.length-1]=last.slice(0,-1)+' и '+t.slice(pre.length);else out.push(t);}
+  return out.join(' ');
+}
+
+/* ---------- состояние ---------- */
+const store={get(){try{return JSON.parse(localStorage.getItem('palace-v1'))||{}}catch(e){return {}}},set(v){try{localStorage.setItem('palace-v1',JSON.stringify(v))}catch(e){}}};
+const saved=store.get();
+const S={li:saved.li||0,solved:saved.solved||{},prog:saved.prog||{},opts:Object.assign({board:700,auto:false,conf:true,forb:true},saved.opts||{}),sel:null,tool:'place',undo:[],P:null};
+let tok={},marks=new Set(),hints=new Set(),PT={};
+const persist=()=>{S.prog[S.P.id]={tok,marks:[...marks],hints:[...hints]};store.set({li:S.li,solved:S.solved,prog:S.prog,opts:S.opts});};
+const pt=(id,pre)=>PT[id].split('p-'+id+'-').join(pre+'-'+id+'-');
+function say(t,mood){const b=$('status');b.className='status'+(mood?' '+mood:'');b.textContent=t;}
+function renderNav(){$('nav').innerHTML=LEVELS.map((l,i)=>`<button data-li="${i}" aria-current="${i===S.li}" class="${S.solved[l.id]?'done':''}"><b>${l.year}</b><span>${esc(l.title)}</span><small>${l.n}×${l.n}${l.easy?' · проще':''}</small></button>`).join('');}
+function loadLevel(i){
+  S.li=i;const P=S.P=prep(LEVELS[i]);
+  PT={};P.people.forEach(p=>PT[p.id]=DRAW.portrait(p.id,p));
+  const pr=S.prog[P.id]||{};tok=pr.tok||{};marks=new Set(pr.marks||[]);hints=new Set(pr.hints||[]);S.sel=null;S.undo=[];
+  $('ctitle').textContent=P.name;$('cmeta').textContent=`${P.title} · ${P.date}`;
+  $('hist').textContent=P.history;
+  document.documentElement.style.setProperty('--n',P.n);
+  $('cnums').innerHTML=Array.from({length:P.n},(_,i)=>`<span>${i+1}</span>`).join('');
+  $('rnums').innerHTML=Array.from({length:P.n},(_,i)=>`<span>${i+1}</span>`).join('');
+  drawBoard();renderCards();renderChips();renderLegend();renderNav();fit();renderTokens();
+  $('glob').hidden=!P.global.length;$('glob').innerHTML=P.global.length?`<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#F2C46D" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><circle cx="10" cy="10" r="6.5"></circle><path d="M15 15l6 6"></path></svg><span>${esc(P.global.map(k=>clueText(P,null,k)).join(' '))}</span>`:'';
+  say(P.intro);persist();
+}
+function drawBoard(){
+  const P=S.P,N=P.n;
+  let s=`<svg viewBox="-6 -6 ${N*100+12} ${N*100+12}">${DRAW.DEFS}`;
+  for(const x of P.cells.flat())s+=`<rect x="${x.c*100}" y="${x.r*100}" width="100" height="100" fill="${DRAW.floorFill(P.roomNames[x.room].floor)}"/>`;
+  let g='';for(let i=1;i<N;i++)g+=`M${i*100} 0v${N*100}M0 ${i*100}h${N*100}`;
+  s+=`<path d="${g}" stroke="#0f1631" stroke-opacity=".28" stroke-width="2"/>`;
+  P.items.forEach(it=>s+=DRAW.itemSvg(it));
+  let w='';for(const x of P.cells.flat()){const R=x.r,C=x.c,X=C*100,Y=R*100;
+    if(R===0||P.rooms[R-1][C]!==x.room)w+=`M${X} ${Y}h100`;if(C===0||P.rooms[R][C-1]!==x.room)w+=`M${X} ${Y}v100`;
+    if(R===N-1)w+=`M${X} ${Y+100}h100`;if(C===N-1)w+=`M${X+100} ${Y}v100`;}
+  s+=`<path d="${w}" stroke="#0f1631" stroke-width="9" stroke-linecap="square" fill="none"/>`;
+  P.windows.forEach(x=>s+=DRAW.windowSvg(x));
+  $('bsvg').outerHTML=s.replace('<svg','<svg id="bsvg" aria-hidden="true"')+'</svg>';
+  $('cells').innerHTML=P.cells.flat().map(x=>{const what=x.item?`${ITEMS[x.item].n} — ${x.occ?'можно занять':'нельзя занять'}`:'пол — можно занять';
+    return `<button class="cell" role="gridcell" data-r="${x.r}" data-c="${x.c}" title="${esc(P.roomNames[x.room].name)}: ${what}${x.win?', у окна':''}" aria-label="Ряд ${x.r+1}, столбец ${x.c+1}. ${esc(P.roomNames[x.room].name)}, ${what}${x.win?', у окна':''}"></button>`;}).join('');
+  $('board').querySelectorAll('.lbl').forEach(e=>e.remove());
+  const run=x=>{let k=0;while(x.c+k<N&&P.rooms[x.r][x.c+k]===x.room)k++;return k;};
+  for(const id of P.roomIds){const own=P.cells.flat().filter(x=>x.room===id),first=own.find(x=>run(x)>=2)||own[0],d=document.createElement('span');d.className='lbl';d.textContent=P.roomNames[id].name;d.style.left=`calc(var(--c)*${first.c} + 4px)`;d.style.maxWidth=`calc(var(--c)*${N-first.c} - 8px)`;d.style.top=`calc(var(--c)*${first.r} + 4px)`;$('board').appendChild(d);}
+}
+function renderCards(){
+  const P=S.P;
+  $('cards').innerHTML=P.people.map(p=>`<button class="card${p.victim?' vic':''}" data-pid="${p.id}" aria-pressed="false"><span class="pt">${pt(p.id,'c')}</span><span class="nm">${esc(p.name)}</span><span class="who">${esc(p.role)}</span><span class="cl">${esc(cluesText(P,p,p.victim?[{k:'victim'}]:p.clues))}</span></button>`).join('');
+}
+function renderChips(){const P=S.P;$('chips').innerHTML=P.people.map(p=>`<button class="chip" data-pid="${p.id}" aria-pressed="false"><span class="pt">${pt(p.id,'h')}</span>${esc(p.name)}</button>`).join('');}
+function renderLegend(){
+  const f=(cls,t,n)=>`<figure class="${cls}">${DRAW.iconSvg(t)}<figcaption>${n}</figcaption></figure>`;
+  $('legend').innerHTML=`<div class="lgk"><span><i style="background:#6fcf97"></i>можно занять</span><span><i style="background:#e0656f"></i>нельзя занять</span><span><i style="background:#7E97D6"></i>окно</span></div>
+  <div class="lg">${f('yes','floor','Пол')}${f('yes','armchair','Кресло')}${f('yes','rug','Ковёр')}${f('yes','bed','Кровать')}${f('no','table','Стол')}${f('no','tv','Камин')}${f('no','plant','Кадка с деревом')}${f('no','shelf','Шкаф')}${f('no','box','Сундук')}${f('wn','window','Окно — для клеток по обе стороны')}</div>`;
+}
+function conflicts(){const bad=new Set(),ids=Object.keys(tok);ids.forEach(a=>ids.forEach(b=>{if(a<b&&(tok[a][0]===tok[b][0]||tok[a][1]===tok[b][1])){bad.add(a);bad.add(b);}}));return bad;}
+function renderTokens(){
+  const P=S.P,at={},bad=S.opts.conf?conflicts():new Set(),big=parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--c'))>=44;
+  for(const [id,[r,c]] of Object.entries(tok))at[r+','+c]=id;
+  for(const b of $('cells').children){const k=b.dataset.r+','+b.dataset.c,x=P.cells[+b.dataset.r][+b.dataset.c],id=at[k];
+    b.classList.toggle('no',!!S.sel&&S.opts.forb&&S.tool==='place'&&!x.occ);
+    b.innerHTML=id?`<span class="tk${P.byId[id].victim?' vic':''}${bad.has(id)?' err':''}${hints.has(id)?' hint':''}" title="${esc(P.byId[id].name)}">${big?`<span class="face">${pt(id,'t')}</span><span class="ini">${esc(P.byId[id].tag)}</span>`:esc(P.byId[id].tag)}</span>`:(marks.has(k)?XM:'');}
+  for(const c of [...$('cards').children,...$('chips').children]){c.setAttribute('aria-pressed',c.dataset.pid===S.sel);c.classList.toggle('placed',!!tok[c.dataset.pid]);}
+  document.querySelectorAll('[data-tool]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.tool===S.tool));
+}
+function fit(){const host=$('board').closest('section'),w=host.clientWidth-60,n=S.P.n;const c=Math.max(30,Math.min(120,Math.floor(Math.min(w,S.opts.board)/n)));document.documentElement.style.setProperty('--c',c+'px');}
+const snap=()=>{S.undo.push(JSON.stringify({tok,marks:[...marks]}));if(S.undo.length>200)S.undo.shift();};
+function autoVictim(){
+  const P=S.P,v=P.people.find(p=>p.victim);if(tok[v.id])return;
+  const sus=P.people.filter(p=>!p.victim);if(!sus.every(p=>tok[p.id]))return;
+  const rs=new Set(sus.map(p=>tok[p.id][0])),cs=new Set(sus.map(p=>tok[p.id][1]));if(rs.size!==sus.length||cs.size!==sus.length)return;
+  const r=[...Array(P.n).keys()].find(i=>!rs.has(i)),c=[...Array(P.n).keys()].find(i=>!cs.has(i));
+  if(P.cells[r][c].occ){tok[v.id]=[r,c];say(`Все на местах. ${v.name} — в последней свободной клетке. Кто был с ним наедине?`.replace('с ним',v.g==='f'?'с ней':'с ним'));}
+  else say(`Последняя свободная клетка занята предметом (${ITEMS[P.cells[r][c].item].n}) — где-то ошибка.`,'bad');
+}
+function clickCell(b,alt){
+  const P=S.P,r=+b.dataset.r,c=+b.dataset.c,k=r+','+c,x=P.cells[r][c],here=Object.keys(tok).find(id=>tok[id][0]===r&&tok[id][1]===c),tool=alt?'x':S.tool;
+  if(tool==='x'){if(here)return;snap();marks.has(k)?marks.delete(k):marks.add(k);}
+  else if(tool==='erase'){if(!here&&!marks.has(k))return;snap();if(here)delete tok[here];marks.delete(k);}
+  else{
+    if(!S.sel){say('Сначала выберите, кого ставить: строка «Кого ставим» или карточка справа.');return;}
+    if(!x.occ){b.classList.remove('shake');void b.offsetWidth;b.classList.add('shake');say(`Сюда нельзя: ${ITEMS[x.item].n.toLowerCase()}.`,'bad');return;}
+    snap();
+    if(here===S.sel)delete tok[S.sel];
+    else{if(here)delete tok[here];tok[S.sel]=[r,c];marks.delete(k);hints.delete(S.sel);
+      if(S.opts.auto)for(let i=0;i<P.n;i++){if(i!==c)marks.add(r+','+i);if(i!==r)marks.add(i+','+c);}
+      autoVictim();}
+  }
+  persist();renderTokens();
+}
+function check(){
+  const P=S.P,bad=conflicts(),ids=P.people.map(p=>p.id),placed=ids.filter(id=>tok[id]);
+  if(bad.size){say(`Двое в одном ряду или столбце: ${[...bad].map(id=>P.byId[id].name).join(', ')}.`,'bad');S.opts.conf=true;$('oconf').checked=true;renderTokens();return;}
+  const wrong=placed.filter(id=>tok[id][0]!==P.solution[id][0]||tok[id][1]!==P.solution[id][1]);
+  if(!placed.length)say('Пока на плане никого нет.');
+  else if(wrong.length)say(`Неверно стоит фишек: ${wrong.length}. Перечитайте улики.`,'bad');
+  else if(placed.length<ids.length)say(`Пока всё верно: ${placed.length} из ${ids.length}.`,'good');
+  else say('Расстановка верная. Назовите заговорщика.','good');
+}
+function hint(){
+  const P=S.P,id=[...(P.order||[]),...P.people.map(p=>p.id)].find(id=>!tok[id]||tok[id][0]!==P.solution[id][0]||tok[id][1]!==P.solution[id][1]);
+  if(!id){say('Подсказки не нужны: всё стоит верно.','good');return;}
+  snap();const [r,c]=P.solution[id];const other=Object.keys(tok).find(q=>tok[q][0]===r&&tok[q][1]===c);if(other)delete tok[other];
+  tok[id]=[r,c];marks.delete(r+','+c);hints.add(id);persist();renderTokens();
+  say(`Подсказка: ${P.byId[id].name} — ряд ${r+1}, столбец ${c+1}.`);
+}
+function dialog(html){$('dlg').innerHTML=html;$('sheet').hidden=false;const f=$('dlg').querySelector('button');f&&f.focus();}
+function closeDlg(){$('sheet').hidden=true;}
+function accuse(){const P=S.P;dialog(`<h2 id="dtitle">Кто заговорщик?</h2><p>Тот, кто был со свергнутым в комнате наедине.</p><div class="pick">${P.people.filter(p=>!p.victim).map(p=>`<button data-acc="${p.id}"><span class="pt">${pt(p.id,'d')}</span>${esc(p.name)}</button>`).join('')}</div><div class="row"><button class="btn" data-close>Отмена</button></div>`);}
+function verdict(id){
+  const P=S.P,v=P.people.find(p=>p.victim),k=P.byId[P.killer];
+  if(id!==P.killer){const q=P.byId[id];dialog(`<h2 id="dtitle">Не сходится</h2><p>${esc(q.name)} не ${q.g==='f'?'была':'был'} со свергнутым наедине. Проверьте расстановку.</p><div class="row"><button class="btn" data-close>Вернуться к делу</button></div>`);return;}
+  S.solved[P.id]=true;persist();renderNav();
+  const room=P.roomNames[P.cells[P.solution[k.id][0]][P.solution[k.id][1]].room].loc;
+  const next=S.li<LEVELS.length-1?`<button class="btn" data-next style="background:#0f1631;color:#FFE7B0;border-color:#0f1631">Следующая глава</button>`:'';
+  dialog(`<span class="stamp">Дело раскрыто</span><h2 id="dtitle">${esc(k.name)}</h2><p>${esc(k.name)} ${k.g==='f'?'была':'был'} ${esc(room)} наедине с ${esc(v.ins)}.</p><p><b>Как было на самом деле.</b> ${esc(P.verdict)}</p><div class="row"><button class="btn" data-close>Остаться</button>${next}</div>`);
+}
+
+/* ---------- события ---------- */
+$('nav').addEventListener('click',e=>{const b=e.target.closest('[data-li]');if(b)loadLevel(+b.dataset.li);});
+$('cells').addEventListener('click',e=>{const b=e.target.closest('.cell');if(b)clickCell(b,false);});
+$('cells').addEventListener('contextmenu',e=>{const b=e.target.closest('.cell');if(b){e.preventDefault();clickCell(b,true);}});
+const pickP=e=>{const c=e.target.closest('[data-pid]');if(!c)return;S.sel=S.sel===c.dataset.pid?null:c.dataset.pid;if(S.sel){S.tool='place';say(`Выбран: ${S.P.byId[S.sel].name}. Нажмите клетку на плане.`);}renderTokens();};
+$('cards').addEventListener('click',pickP);$('chips').addEventListener('click',pickP);
+document.querySelectorAll('[data-tool]').forEach(b=>b.addEventListener('click',()=>{S.tool=b.dataset.tool;say(S.tool==='x'?'Крестик: отметьте клетку, где никого быть не может.':S.tool==='erase'?'Ластик: нажмите клетку, чтобы стереть фишку или крестик.':(S.sel?`Выбран: ${S.P.byId[S.sel].name}. Нажмите клетку.`:'Выберите, кого ставить.'));renderTokens();}));
+const undo=()=>{const u=S.undo.pop();if(!u){say('Отменять пока нечего.');return;}const o=JSON.parse(u);tok=o.tok;marks=new Set(o.marks);persist();renderTokens();say('Ход отменён.');};
+$('undo').addEventListener('click',undo);
+$('check').addEventListener('click',check);$('hint').addEventListener('click',hint);$('accuse').addEventListener('click',accuse);
+$('reset').addEventListener('click',()=>{snap();tok={};marks=new Set();hints=new Set();persist();renderTokens();say('Дело начато заново. Отменить можно кнопкой «Отменить».');});
+$('sheet').addEventListener('click',e=>{if(e.target===$('sheet')||e.target.closest('[data-close]'))closeDlg();const a=e.target.closest('[data-acc]');if(a)verdict(a.dataset.acc);if(e.target.closest('[data-next]')){closeDlg();loadLevel(S.li+1);}});
+document.addEventListener('keydown',e=>{
+  if(e.key==='Escape'&&!$('sheet').hidden){closeDlg();return;}
+  if(e.target.closest('input'))return;
+  if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='z'){e.preventDefault();undo();}
+  else if(e.key==='1'||e.key==='2'||e.key==='3'){S.tool=['place','x','erase'][+e.key-1];renderTokens();}
+});
+const cs=$('csize');cs.value=S.opts.board;$('cval').textContent=S.opts.board+' px';
+cs.addEventListener('input',()=>{S.opts.board=+cs.value;$('cval').textContent=cs.value+' px';fit();renderTokens();persist();});
+[['oauto','auto'],['oconf','conf'],['oforb','forb']].forEach(([el,k])=>{$(el).checked=S.opts[k];$(el).addEventListener('change',()=>{S.opts[k]=$(el).checked;persist();renderTokens();});});
+const ro=new ResizeObserver(()=>{fit();if(S.P)renderTokens();});ro.observe($('board').closest('section'));
+loadLevel(Math.min(S.li,LEVELS.length-1));
+}
+</script>
+</body>
+</html>

@@ -153,25 +153,31 @@ function toMenu() {
 const W = 1000, H = 760;
 function plateW(id) { return Math.max(150, P(id).name.length * 8.6 + 30); }
 const PH = 56;
+const MAP_IMG = 'img/zone-map.webp';
 function staticMap(full) {
   let s = '';
-  // сетка листа
-  let g = ''; for (let x = 50; x < W; x += 50) g += `M${x} 0V${H}`; for (let y = 40; y < H; y += 50) g += `M0 ${y}H${W}`;
-  s += `<path d="${g}" stroke="#1c1913" stroke-width="1"/>`;
-  // зоны отчуждения вокруг ЧАЭС
+  // подложка: местность Зоны (аэроснимок), туман за краем листа
+  if (full) s += `<rect x="-1200" y="-900" width="3400" height="2560" fill="#a2a18e"/>`;
+  s += `<image href="${MAP_IMG}" x="0" y="0" width="${W}" height="${H}" preserveAspectRatio="none"/>`;
+  // координатная сетка КПК
+  let g = ''; for (let x = 100; x < W; x += 100) g += `M${x} 0V${H}`; for (let y = 100; y < H; y += 100) g += `M0 ${y}H${W}`;
+  s += `<path d="${g}" stroke="#ece4c8" stroke-opacity=".13" stroke-width="1" fill="none"/>`;
+  if (full) {
+    const cols = 'АБВГДЕЖЗИК';
+    for (let i = 0; i < 10; i++) s += `<text class="gridlbl" x="${50 + i * 100}" y="15" text-anchor="middle">${cols[i]}</text>`;
+    for (let j = 0; j < 8; j++) s += `<text class="gridlbl" x="8" y="${54 + j * 100}">${j + 1}</text>`;
+  }
+  // 10-километровая зона вокруг ЧАЭС
   const c = P('chnpp');
-  s += `<circle cx="${c.x}" cy="${c.y}" r="300" fill="none" stroke="#302a20" stroke-width="1.5" stroke-dasharray="6 8"/>`;
-  s += `<circle cx="${c.x}" cy="${c.y}" r="720" fill="none" stroke="#2b261d" stroke-width="1.5" stroke-dasharray="6 8"/>`;
+  s += `<circle cx="${c.x}" cy="${c.y}" r="300" fill="none" stroke="#e07a45" stroke-opacity=".55" stroke-width="1.5" stroke-dasharray="7 7"/>`;
   if (full) {
     s += `<text class="mapnote" x="${c.x - 214}" y="${c.y + 222}" transform="rotate(-36 ${c.x - 214} ${c.y + 222})">10-километровая зона</text>`;
-    s += `<text class="mapnote" x="980" y="24" text-anchor="end">Периметр Зоны отчуждения · схема без масштаба</text>`;
+    s += `<text class="mapnote" x="250" y="40">р. Припять</text>`;
   }
-  // река Припять
-  const river = 'M-10 52C150 40 330 66 480 86S690 150 800 150 950 128 1010 118';
-  s += `<path d="${river}" fill="none" stroke="#1e2a31" stroke-width="16" stroke-linecap="round"/><path d="${river}" fill="none" stroke="#355260" stroke-width="5" stroke-linecap="round"/>`;
-  if (full) s += `<text class="mapnote" x="250" y="48">р. Припять</text>`;
-  // маршруты
-  s += '<g id="routes">' + D.ROUTES.map(([a, b, k]) => `<path id="r-${a}-${b}" class="route${k ? ' long' : ''}" d="M${P(a).x} ${P(a).y}L${P(b).x} ${P(b).y}"/>`).join('') + '</g>';
+  // маршруты: тёмная подложка и линия
+  const rp = ([a, b]) => `M${P(a).x} ${P(a).y}L${P(b).x} ${P(b).y}`;
+  s += '<g id="routecase">' + D.ROUTES.map(r => `<path class="route-case${r[2] ? ' long' : ''}" d="${rp(r)}"/>`).join('') + '</g>';
+  s += '<g id="routes">' + D.ROUTES.map(([a, b, k]) => `<path id="r-${a}-${b}" class="route${k ? ' long' : ''}" d="${rp([a, b])}"/>`).join('') + '</g>';
   s += '<g id="fx"></g><g id="plates"></g><g id="squads"></g>';
   return s;
 }
@@ -230,11 +236,12 @@ function renderMap(v, svg, opts) {
     plates += `<g class="${cls}" data-id="${o.id}" tabindex="${opts.mini ? -1 : 0}" role="button" aria-label="${esc(b.name)}: ${esc(tag.text)}, оборона ${def}">`;
     // ярлык владельца
     const tw = Math.min(w, tag.text.length * 7.2 + (tag.home ? 34 : 20));
-    plates += `<rect x="${x0}" y="${y0 - 21}" width="${tw}" height="20" rx="4" fill="${tag.color}"/>`;
+    plates += `<path d="M${x0 + 2} ${y0 - 18}h${tw}v18h${w - tw}v${PH + 3}h${-w}Z" fill="#0a0a07" fill-opacity=".4" pointer-events="none"/>`;
+    plates += `<rect x="${x0}" y="${y0 - 21}" width="${tw}" height="20" rx="3" fill="${tag.color}"/>`;
     if (tag.home) plates += `<use href="#i-flag" x="${x0 + 4}" y="${y0 - 19}" width="15" height="15" fill="none" stroke="#12110c" stroke-width="2.2"/>`;
     plates += `<text x="${x0 + (tag.home ? 22 : 8)}" y="${y0 - 6}" font-size="13" font-weight="600" fill="#12110c" font-family="Golos Text,system-ui">${esc(tag.text)}</text>`;
-    plates += `<rect class="bg" x="${x0}" y="${y0}" width="${w}" height="${PH}" rx="7" style="stroke:${stroke};${tag.wild ? 'stroke-dasharray:4 4' : ''}"/>`;
-    if (fillOp) plates += `<rect x="${x0}" y="${y0}" width="${w}" height="${PH}" rx="7" fill="${tag.color}" fill-opacity="${fillOp}" pointer-events="none"/>`;
+    plates += `<rect class="bg" x="${x0}" y="${y0}" width="${w}" height="${PH}" rx="5" style="stroke:${stroke};${tag.wild ? 'stroke-dasharray:4 4' : ''}"/>`;
+    if (fillOp) plates += `<rect x="${x0}" y="${y0}" width="${w}" height="${PH}" rx="5" fill="${tag.color}" fill-opacity="${fillOp}" pointer-events="none"/>`;
     plates += `<text class="nm" x="${x0 + 12}" y="${y0 + 24}">${esc(b.name)}</text>`;
     // строка статуса: оборона, гарнизон, опасность, укрытие, артефакт, очки
     let sx = x0 + 12; const sy = y0 + 33; let st = '';
@@ -644,6 +651,8 @@ function render() {
   if (S.screen === 'lobby') return renderLobby();
   const v = S.game; if (!v || S.screen !== 'gameScreen') return;
   renderTop(v); renderMap(v, $('#map'));
+  const led = v.phase === 'finished' ? 'off' : ['assault', 'emission'].includes(v.phase) ? 'alert' : (isMyChoice(v) || (v.q && !v.q.revealed && v.q.parts.includes(v.you) && !v.q.answers[v.you])) ? 'turn' : 'wait';
+  $('#pdaLed').dataset.s = led;
   if (!S.mapScrolled && window.innerWidth <= 980) { const box = $('#mapbox'), my = P(me(v).pos); if (box.scrollWidth > box.clientWidth) { box.scrollLeft = my.x / 1000 * box.scrollWidth - box.clientWidth / 2; S.mapScrolled = true; } } renderNow(v); renderSquad(v); renderPlayers(v); renderLog(v); renderQuestion(v); renderPop(v);
   sounds(v, S.prev);
   if (v.phase === 'finished' && !S.finalShown) { S.finalShown = true; setTimeout(() => renderFinal(S.game), 900); }

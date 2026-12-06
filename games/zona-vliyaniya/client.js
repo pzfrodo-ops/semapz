@@ -72,7 +72,9 @@ function LocalGame(cfg, saved) {
 }
 function resumeShift(st) {
   // партия, сохранённая в браузере: сдвигаем таймеры на время, пока вкладка была закрыта
-  const saved = store.get('soloSave', null); if (!saved) return null;
+  let saved = store.get('soloSave', null);
+  // сохранение со старой карты после обновления игры не продолжить
+  if (saved && (!saved.st || !saved.st.points || saved.st.points.map(o => o.id).sort().join() !== D.POINTS.map(p => p.id).sort().join())) { store.del('soloSave'); saved = null; } if (!saved) return null;
   const s = saved.st, shift = Date.now() - saved.savedAt;
   if (s.q && !s.q.revealed) { s.q.deadline += shift; s.q.startedAt += shift; }
   if (s.deadline) s.deadline += shift;
@@ -143,133 +145,197 @@ function show(id) {
 }
 function toMenu() {
   if (S.local) { S.local.stop(); S.local = null; }
+  if (window.ZoneAmbience) ZoneAmbience.stop();
   S.mode = null; S.room = null; S.game = null; S.prev = null; S.finalShown = false; S.sel = null;
   ['#qdlg', '#final', '#rules'].forEach(s => $(s).classList.add('hide'));
   history.replaceState(null, '', location.pathname);
   show('menu'); renderMenu();
 }
 
-/* ---------- карта ---------- */
-const W = 1000, H = 760;
-function plateW(id) { return Math.max(150, P(id).name.length * 8.6 + 30); }
-const PH = 56;
+/* ---------- карта: экран КПК с прокруткой и зумом ---------- */
+const W = D.MAP.w, H = D.MAP.h;
 const MAP_IMG = 'img/zone-map.webp';
+const KIND_ICO = { base: 'i-flag', site: 'k-site', lab: 'k-lab', heart: 'k-heart', camp: 'k-camp', checkpoint: 'k-cp', market: 'k-market', depot: 'k-depot', anomaly: 'k-anomaly' };
+const ROUTE = {};   // ключ маршрута → точки дороги [A, …via, B]
+for (const [a, b, k, via] of D.ROUTES) ROUTE[E.routeKey(a, b)] = { a, b, long: k === 'long', pts: [[P(a).x, P(a).y]].concat(via || [], [[P(b).x, P(b).y]]) };
+// тот же сплайн Катмулла — Рома, что рисует дороги на подложке (tools/terrain.py)
+function splinePath(pts) {
+  if (pts.length === 2) return `M${pts[0][0]} ${pts[0][1]}L${pts[1][0]} ${pts[1][1]}`;
+  const p = [pts[0]].concat(pts, [pts[pts.length - 1]]);
+  let d = `M${pts[0][0]} ${pts[0][1]}`;
+  for (let i = 1; i < p.length - 2; i++) {
+    const [p0, p1, p2, p3] = [p[i - 1], p[i], p[i + 1], p[i + 2]];
+    const c1 = [p1[0] + (p2[0] - p0[0]) / 6, p1[1] + (p2[1] - p0[1]) / 6], c2 = [p2[0] - (p3[0] - p1[0]) / 6, p2[1] - (p3[1] - p1[1]) / 6];
+    d += `C${c1[0].toFixed(1)} ${c1[1].toFixed(1)} ${c2[0].toFixed(1)} ${c2[1].toFixed(1)} ${p2[0]} ${p2[1]}`;
+  }
+  return d;
+}
+function routePath(from, to) {
+  const r = ROUTE[E.routeKey(from, to)]; if (!r) return '';
+  return splinePath(r.a === from ? r.pts : r.pts.slice().reverse());
+}
+function kindOf(v, o) { return o.owner != null && E.homeOf(v.players[o.owner]) === o.id ? 'base' : P(o.id).kind; }
 function staticMap(full) {
   let s = '';
-  // подложка: местность Зоны (аэроснимок), туман за краем листа
-  if (full) s += `<rect x="-1200" y="-900" width="3400" height="2560" fill="#a2a18e"/>`;
+  // подложка: аэроснимок Зоны, за краем листа — туман
+  s += `<rect x="${-W}" y="${-H}" width="${W * 3}" height="${H * 3}" fill="#a2a18e"/>`;
   s += `<image href="${MAP_IMG}" x="0" y="0" width="${W}" height="${H}" preserveAspectRatio="none"/>`;
-  // координатная сетка КПК
+  // координатная сетка: квадраты 100 × 100
   let g = ''; for (let x = 100; x < W; x += 100) g += `M${x} 0V${H}`; for (let y = 100; y < H; y += 100) g += `M0 ${y}H${W}`;
-  s += `<path d="${g}" stroke="#ece4c8" stroke-opacity=".13" stroke-width="1" fill="none"/>`;
+  s += `<path d="${g}" stroke="#ece4c8" stroke-opacity=".12" stroke-width="1" fill="none" vector-effect="non-scaling-stroke"/>`;
   if (full) {
-    const cols = 'АБВГДЕЖЗИК';
-    for (let i = 0; i < 10; i++) s += `<text class="gridlbl" x="${50 + i * 100}" y="15" text-anchor="middle">${cols[i]}</text>`;
-    for (let j = 0; j < 8; j++) s += `<text class="gridlbl" x="8" y="${54 + j * 100}">${j + 1}</text>`;
+    const cols = 'АБВГДЕЖЗИКЛМНОПР';
+    for (let i = 0; i < W / 100; i++) s += `<text class="gridlbl" x="${50 + i * 100}" y="22" text-anchor="middle">${cols[i]}</text>`;
+    for (let j = 0; j < H / 100; j++) s += `<text class="gridlbl" x="12" y="${58 + j * 100}">${j + 1}</text>`;
   }
-  // 10-километровая зона вокруг ЧАЭС
   const c = P('chnpp');
-  s += `<circle cx="${c.x}" cy="${c.y}" r="300" fill="none" stroke="#e07a45" stroke-opacity=".55" stroke-width="1.5" stroke-dasharray="7 7"/>`;
+  s += `<circle cx="${c.x}" cy="${c.y}" r="470" fill="none" stroke="#e07a45" stroke-opacity=".5" stroke-width="1.5" stroke-dasharray="7 7" vector-effect="non-scaling-stroke"/>`;
   if (full) {
-    s += `<text class="mapnote" x="${c.x - 214}" y="${c.y + 222}" transform="rotate(-36 ${c.x - 214} ${c.y + 222})">10-километровая зона</text>`;
-    s += `<text class="mapnote" x="250" y="40">р. Припять</text>`;
+    const a = 108 * Math.PI / 180, nx = c.x + Math.cos(a) * 482, ny = c.y + Math.sin(a) * 482;
+    s += `<text class="mapnote" x="${nx.toFixed(0)}" y="${ny.toFixed(0)}" text-anchor="middle" transform="rotate(18 ${nx.toFixed(0)} ${ny.toFixed(0)})">10-километровая зона</text>`;
+    s += `<text class="mapnote" x="300" y="82" transform="rotate(5 300 82)">р. Припять</text>`;
   }
-  // маршруты: тёмная подложка и линия
-  const rp = ([a, b]) => `M${P(a).x} ${P(a).y}L${P(b).x} ${P(b).y}`;
-  s += '<g id="routecase">' + D.ROUTES.map(r => `<path class="route-case${r[2] ? ' long' : ''}" d="${rp(r)}"/>`).join('') + '</g>';
-  s += '<g id="routes">' + D.ROUTES.map(([a, b, k]) => `<path id="r-${a}-${b}" class="route${k ? ' long' : ''}" d="${rp([a, b])}"/>`).join('') + '</g>';
-  s += '<g id="fx"></g><g id="plates"></g><g id="squads"></g>';
+  s += '<g id="routecase">' + D.ROUTES.map(r => `<path class="route-case${r[2] ? ' long' : ''}" d="${routePath(r[0], r[1])}"/>`).join('') + '</g>';
+  s += '<g id="routes">' + D.ROUTES.map(([a, b, k]) => `<path id="r-${a}-${b}" class="route${k ? ' long' : ''}" d="${routePath(a, b)}"/>`).join('') + '</g>';
+  s += '<g id="fx"></g><g id="marks"></g><g id="squads"></g>';
   return s;
 }
 function buildMap() {
   const svg = $('#map');
-  if (!svg.dataset.built) { svg.innerHTML = staticMap(true); svg.dataset.built = 1; }
+  if (!svg.dataset.built) { svg.innerHTML = staticMap(true); svg.dataset.built = 1; initPanZoom(svg); }
+  S.viewSet = false;
+  requestAnimationFrame(() => { if (!S.viewSet) fitView(svg); });
 }
-function routeEl(a, b) { return document.getElementById('r-' + a + '-' + b) || document.getElementById('r-' + b + '-' + a); }
 function pointOwnerTag(v, o) {
   if (o.owner != null) { const p = v.players[o.owner]; return { text: p.name + (E.homeOf(p) === o.id ? ' · база' : ''), color: F(p.fac).color, home: E.homeOf(p) === o.id }; }
   if (o.npc) return { text: F(o.npc).short + (o.contested ? ' · спорная' : ''), color: F(o.npc).color, npc: true };
-  return { text: 'Мутанты', color: '#988f78', wild: true };
+  return { text: 'Мутанты', color: '#9a9179', wild: true };
 }
 function renderMap(v, svg, opts) {
   opts = opts || {};
   const me = v.you, myTurn = isMyChoice(v);
   const moves = myTurn ? E.moves(v, me) : [];
   const reach = Object.fromEntries(moves.map(m => [m.to, m]));
-  // маршруты
   for (const [a, b] of D.ROUTES) {
     const el = svg.querySelector('#r-' + a + '-' + b); if (!el) continue;
     const meTo = myTurn && ((v.players[me].pos === a && reach[b]) || (v.players[me].pos === b && reach[a]));
     el.classList.toggle('reach', !!meTo);
     el.classList.toggle('closed', !!v.closed[E.routeKey(a, b)]);
   }
-  // идущая вылазка
+  // идущая вылазка и перекрытые дороги
   let fx = '';
   if (v.sortie && ['event', 'assault'].includes(v.phase)) {
-    const a = P(v.sortie.from), b = P(v.sortie.to), mover = v.players[v.sortie.seat];
-    fx += `<path class="route moving" style="stroke:${F(mover.fac).color}" d="M${a.x} ${a.y}L${b.x} ${b.y}"/>`;
-  }
-  for (const k in v.closed) {
-    const [a, b] = k.split('|'); const x = (P(a).x + P(b).x) / 2, y = (P(a).y + P(b).y) / 2;
-    fx += `<g transform="translate(${x} ${y})"><rect x="-13" y="-13" width="26" height="26" rx="5" fill="#3b2418" stroke="#c65a28"/><path d="M-6 -6 6 6M6 -6-6 6" stroke="#f2a275" stroke-width="2.4" stroke-linecap="round"/></g>`;
+    const mover = v.players[v.sortie.seat];
+    fx += `<path class="route moving" style="stroke:${F(mover.fac).color}" d="${routePath(v.sortie.from, v.sortie.to)}"/>`;
   }
   svg.querySelector('#fx').innerHTML = fx;
-  // таблички
-  let plates = '';
+  for (const k in v.closed) {
+    const r = ROUTE[k]; if (!r) continue;
+    const el = svg.querySelector('#r-' + r.a + '-' + r.b), L = el.getTotalLength(), m = el.getPointAtLength(L / 2);
+    svg.querySelector('#fx').insertAdjacentHTML('beforeend', `<g transform="translate(${m.x} ${m.y})"><g class="mki"><rect x="-10" y="-10" width="20" height="20" rx="4" fill="#3b2418" stroke="#e0703a" stroke-width="1.5"/><path d="M-4.5 -4.5 4.5 4.5M4.5 -4.5-4.5 4.5" stroke="#f2a275" stroke-width="2.2" stroke-linecap="round"/></g></g>`);
+  }
+  // метки точек
+  let mk = '';
   const busy = v.as && v.as.point;
-  const widths = {};
   for (const o of v.points) {
-    const b = P(o.id);
-    const def0 = E.defense(v, o.id, me, null).total;
-    const stk0 = (o.stock.ammo || 0) + (o.stock.med || 0) + (o.stock.food || 0);
-    const items = [def0, o.garrison || null, b.danger, stk0 || null, b.shelter ? '' : null, (o.stock.art || o.fresh) ? '' : null].filter(x => x !== null);
-    const sw = items.reduce((a, t) => a + 17 + (t !== '' ? String(t).length * 7.4 + 8 : 3), 12);
-    widths[o.id] = Math.max(plateW(o.id), sw + 8);
-  }
-  for (const o of v.points) {
-    const b = P(o.id), w = widths[o.id], x0 = b.x - w / 2, y0 = b.y - PH / 2;
-    const tag = pointOwnerTag(v, o);
+    const b = P(o.id), tag = pointOwnerTag(v, o), kind = kindOf(v, o);
     const def = E.defense(v, o.id, me, null).total;
-    const cls = ['plate', reach[o.id] && !reach[o.id].block ? 'target' : '', S.sel === o.id && !opts.mini ? 'sel' : '', busy === o.id ? 'hit' : ''].join(' ');
-    const fillOp = o.owner != null ? .2 : tag.npc ? .07 : 0;
-    const stroke = o.owner != null ? tag.color : tag.npc ? tag.color + 'aa' : '#7c735d';
-    plates += `<g class="${cls}" data-id="${o.id}" tabindex="${opts.mini ? -1 : 0}" role="button" aria-label="${esc(b.name)}: ${esc(tag.text)}, оборона ${def}">`;
-    // ярлык владельца
-    const tw = Math.min(w, tag.text.length * 7.2 + (tag.home ? 34 : 20));
-    plates += `<path d="M${x0 + 2} ${y0 - 18}h${tw}v18h${w - tw}v${PH + 3}h${-w}Z" fill="#0a0a07" fill-opacity=".4" pointer-events="none"/>`;
-    plates += `<rect x="${x0}" y="${y0 - 21}" width="${tw}" height="20" rx="3" fill="${tag.color}"/>`;
-    if (tag.home) plates += `<use href="#i-flag" x="${x0 + 4}" y="${y0 - 19}" width="15" height="15" fill="none" stroke="#12110c" stroke-width="2.2"/>`;
-    plates += `<text x="${x0 + (tag.home ? 22 : 8)}" y="${y0 - 6}" font-size="13" font-weight="600" fill="#12110c" font-family="Golos Text,system-ui">${esc(tag.text)}</text>`;
-    plates += `<rect class="bg" x="${x0}" y="${y0}" width="${w}" height="${PH}" rx="5" style="stroke:${stroke};${tag.wild ? 'stroke-dasharray:4 4' : ''}"/>`;
-    if (fillOp) plates += `<rect x="${x0}" y="${y0}" width="${w}" height="${PH}" rx="5" fill="${tag.color}" fill-opacity="${fillOp}" pointer-events="none"/>`;
-    plates += `<text class="nm" x="${x0 + 12}" y="${y0 + 24}">${esc(b.name)}</text>`;
-    // строка статуса: оборона, гарнизон, опасность, укрытие, артефакт, очки
-    let sx = x0 + 12; const sy = y0 + 33; let st = '';
-    const item = (icon, text, color) => { st += `<use href="#${icon}" x="${sx}" y="${sy}" width="14" height="14" fill="none" stroke="${color || '#c4b998'}" stroke-width="2"/>`; sx += 17; if (text !== '') { st += `<text class="st" x="${sx}" y="${sy + 11.5}"${color ? ` style="fill:${color}"` : ''}>${text}</text>`; sx += String(text).length * 7.4 + 8; } else sx += 3; };
-    item('i-shield', def);
-    if (o.garrison) item('i-ammo', o.garrison);
-    item('i-danger', b.danger, b.danger >= 3 ? '#f2a275' : b.danger === 2 ? '#d9a840' : null);
-    const stk = (o.stock.ammo || 0) + (o.stock.med || 0) + (o.stock.food || 0);
-    if (stk) item('i-box', stk);
-    if (b.shelter) item('i-roof', '');
-    if (o.stock.art || o.fresh) item('i-art', '', '#73b0bb');
-    plates += st + '</g>';
+    const cls = ['mk', o.owner != null ? 'own' : tag.npc ? 'npc' : 'wild', reach[o.id] && !reach[o.id].block ? 'target' : '', S.sel === o.id && !opts.mini ? 'sel' : '', busy === o.id ? 'hit' : '', o.owner === me ? 'mine' : ''].join(' ');
+    const ink = o.owner != null ? '#12110c' : tag.npc ? tag.color : '#d8cfb4';
+    const lp = b.lp || 'r';
+    const lx = lp === 'l' ? -17 : lp === 'b' || lp === 't' ? 0 : 17, ly = lp === 'b' ? 31 : lp === 't' ? -20 : 5, la = lp === 'l' ? 'end' : lp === 'r' ? 'start' : 'middle';
+    mk += `<g class="${cls}" data-id="${o.id}" transform="translate(${b.x} ${b.y})" tabindex="${opts.mini ? -1 : 0}" role="button" aria-label="${esc(b.name)}: ${esc(D.KINDS[kind].name)}, ${esc(tag.text)}, оборона ${def}" style="--c:${tag.color}"><g class="mki">`;
+    mk += '<circle class="mk-halo" r="18"/>';
+    if (tag.home) mk += `<circle r="15.5" fill="none" stroke="${tag.color}" stroke-width="2"/>`;
+    mk += `<circle class="mk-dot" r="12"${o.owner != null ? ` style="fill:${tag.color}"` : ''}/>`;
+    mk += `<use href="#${KIND_ICO[kind]}" x="-8" y="-8" width="16" height="16" fill="none" stroke="${ink}" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"/>`;
+    if (o.stock.art || o.fresh) mk += '<path class="mk-art" d="M9 -15 12.5 -11 9 -7 5.5 -11Z"/>';
+    mk += `<text class="mk-nm" x="${lx}" y="${ly}" text-anchor="${la}">${esc(b.name)}</text></g></g>`;
   }
-  svg.querySelector('#plates').innerHTML = plates;
-  // отряды
+  svg.querySelector('#marks').innerHTML = mk;
+  // отряды: жетоны вокруг метки
   let sq = '';
   const at = {};
   for (const p of v.players) (at[p.pos] = at[p.pos] || []).push(p);
   for (const id in at) {
-    const b = P(id), w = widths[id];
+    const b = P(id);
     at[id].forEach((p, i) => {
-      const x = b.x + w / 2 + 16 + i * 27, y = b.y - PH / 2 + 12;
+      const a = (-58 + i * 40) * Math.PI / 180, dx = Math.cos(a) * 22, dy = Math.sin(a) * 22;
       const mine = p.id === me && !opts.mini;
-      sq += `<g class="squad" transform="translate(${x} ${y})"><title>${esc(p.name)}</title>${mine ? '<circle r="15.5" fill="none" stroke="#ebe1c5" stroke-width="2.5"/>' : ''}<circle r="12" fill="${F(p.fac).color}" stroke="#12110c" stroke-width="2"/><text y="5.5" text-anchor="middle" fill="#12110c">${esc(p.name[0] || '?')}</text></g>`;
+      sq += `<g class="squad" transform="translate(${b.x} ${b.y})"><g class="mki"><g transform="translate(${dx.toFixed(1)} ${dy.toFixed(1)})"><title>${esc(p.name)}</title>${mine ? '<circle r="12" fill="none" stroke="#f3ead0" stroke-width="2.2"/>' : ''}<circle r="9" fill="${F(p.fac).color}" stroke="#12110c" stroke-width="1.8"/><text y="4" text-anchor="middle" fill="#12110c">${esc(p.name[0] || '?')}</text></g></g></g>`;
     });
   }
   svg.querySelector('#squads').innerHTML = sq;
+  applyView(svg);
 }
+
+/* прокрутка и зум: viewBox в единицах карты, метки держат размер в пикселях (--ms) */
+const VIEW = new WeakMap();
+function viewOf(svg) { if (!VIEW.has(svg)) VIEW.set(svg, { x: 0, y: 0, w: W, h: H }); return VIEW.get(svg); }
+function applyView(svg) {
+  const v = viewOf(svg), r = svg.getBoundingClientRect();
+  if (!r.width || !r.height) return;
+  svg.setAttribute('viewBox', `${v.x.toFixed(1)} ${v.y.toFixed(1)} ${v.w.toFixed(1)} ${v.h.toFixed(1)}`);
+  const k = (svg.getAttribute('preserveAspectRatio') || '').includes('slice') ? Math.max(r.width / v.w, r.height / v.h) : Math.min(r.width / v.w, r.height / v.h);
+  svg.style.setProperty('--ms', (1 / k).toFixed(4));
+  svg.classList.toggle('far', k < .62);
+}
+function setView(svg, cx, cy, w) {
+  const r = svg.getBoundingClientRect(), asp = r.height && r.width ? r.height / r.width : H / W;
+  const maxW = Math.max(W, H / asp) * 1.02, minW = Math.min(420, maxW);
+  w = Math.max(minW, Math.min(maxW, w));
+  const h = w * asp;
+  cx = Math.max(Math.min(w / 2, W / 2), Math.min(W - Math.min(w / 2, W / 2), cx));
+  cy = Math.max(Math.min(h / 2, H / 2), Math.min(H - Math.min(h / 2, H / 2), cy));
+  VIEW.set(svg, { x: cx - w / 2, y: cy - h / 2, w, h });
+  applyView(svg);
+}
+function fitView(svg) { setView(svg, W / 2, H / 2, Infinity); }
+function focusView(svg, id, w) { const b = P(id); setView(svg, b.x, b.y, w); }
+function zoomAt(svg, clientX, clientY, f) {
+  const v = viewOf(svg), r = svg.getBoundingClientRect(), k = Math.min(r.width / v.w, r.height / v.h);
+  const ox = (r.width - v.w * k) / 2, oy = (r.height - v.h * k) / 2;
+  const mx = v.x + (clientX - r.left - ox) / k, my = v.y + (clientY - r.top - oy) / k;
+  const nw = v.w * f, cx = mx - (mx - (v.x + v.w / 2)) * f, cy = my - (my - (v.y + v.h / 2)) * f;
+  setView(svg, cx, cy, nw);
+  S.sel = null; renderPop(S.game || {});
+}
+function initPanZoom(svg) {
+  const pts = new Map(); let st = null;
+  const begin = () => { const v = viewOf(svg); const arr = [...pts.values()]; st = { v: { ...v }, arr, moved: false }; };
+  svg.addEventListener('pointerdown', e => { if (e.button > 0) return; pts.set(e.pointerId, { x: e.clientX, y: e.clientY }); begin(); });
+  svg.addEventListener('pointermove', e => {
+    if (!pts.has(e.pointerId) || !st) return;
+    pts.set(e.pointerId, { x: e.clientX, y: e.clientY });
+    const r = svg.getBoundingClientRect(), k = Math.min(r.width / st.v.w, r.height / st.v.h);
+    const now = [...pts.values()];
+    if (now.length === 1 && st.arr.length === 1) {
+      const dx = now[0].x - st.arr[0].x, dy = now[0].y - st.arr[0].y;
+      if (!st.moved && Math.hypot(dx, dy) < 6) return;
+      if (!st.moved) { st.moved = true; svg.setPointerCapture(e.pointerId); svg.classList.add('drag'); if (S.sel) { S.sel = null; renderPop(S.game || {}); } }
+      setView(svg, st.v.x + st.v.w / 2 - dx / k, st.v.y + st.v.h / 2 - dy / k, st.v.w);
+    } else if (now.length >= 2 && st.arr.length >= 2) {
+      st.moved = true;
+      const d0 = Math.hypot(st.arr[0].x - st.arr[1].x, st.arr[0].y - st.arr[1].y), d1 = Math.hypot(now[0].x - now[1].x, now[0].y - now[1].y);
+      const m0 = { x: (st.arr[0].x + st.arr[1].x) / 2, y: (st.arr[0].y + st.arr[1].y) / 2 }, m1 = { x: (now[0].x + now[1].x) / 2, y: (now[0].y + now[1].y) / 2 };
+      // точка карты под пальцами остаётся под пальцами
+      const f = d0 / Math.max(20, d1), ox = (r.width - st.v.w * k) / 2, oy = (r.height - st.v.h * k) / 2;
+      const ax = st.v.x + (m0.x - r.left - ox) / k, ay = st.v.y + (m0.y - r.top - oy) / k;
+      const nw = st.v.w * f, nk = r.width / nw;
+      setView(svg, ax - (m1.x - r.left) / nk + nw / 2, ay - (m1.y - r.top) / nk + nw * (r.height / r.width) / 2, nw);
+    }
+  });
+  const end = e => {
+    if (!pts.has(e.pointerId)) return;
+    pts.delete(e.pointerId);
+    if (st && st.moved) { S.dragMoved = true; setTimeout(() => { S.dragMoved = false; }, 60); }
+    svg.classList.remove('drag');
+    if (pts.size) begin(); else st = null;
+  };
+  svg.addEventListener('pointerup', end); svg.addEventListener('pointercancel', end);
+  svg.addEventListener('wheel', e => { e.preventDefault(); zoomAt(svg, e.clientX, e.clientY, Math.exp(Math.max(-60, Math.min(60, e.deltaY)) * .004)); }, { passive: false });
+}
+window.addEventListener('resize', () => { const m = $('#map'); if (m && m.dataset.built) { const v = viewOf(m); setView(m, v.x + v.w / 2, v.y + v.h / 2, v.w); } const b = $('#menuBoard'); if (b && b.dataset.built) applyView(b); });
 
 /* ---------- верхняя полоса ---------- */
 function phaseText(v) {
@@ -284,6 +350,59 @@ function phaseText(v) {
   if (v.phase === 'event') return ['Событие на маршруте', r + ' · ' + who];
   if (v.phase === 'assault') return ['Штурм: ' + P(v.as.point).name, r + ' · ' + who];
   return [turnP && turnP.id === me ? 'Ваш ход' : 'Ход отрядов', r + (turnP && turnP.id !== me ? ' · ' + who : '')];
+}
+const SIG = '<svg viewBox="0 0 18 12" aria-hidden="true"><path d="M1 11h2.6V8.5H1ZM5.5 11h2.6V6H5.5ZM10 11h2.6V3.5H10ZM14.5 11h2.6V1h-2.6Z" fill="currentColor"/></svg>';
+function batt(f) { const w = Math.max(1, Math.round(15 * f)); return `<svg viewBox="0 0 24 12" aria-hidden="true"><rect x=".7" y=".7" width="19.6" height="10.6" rx="2" fill="none" stroke="currentColor" stroke-width="1.3"/><rect x="21.2" y="3.6" width="2.2" height="4.8" rx=".8" fill="currentColor"/><rect x="3" y="3" width="${w}" height="6" rx=".8" fill="${f < .26 ? '#e0703a' : 'currentColor'}"/></svg>`; }
+function renderStatus(v) {
+  const p = me(v), d = new Date(), left = v.rounds ? Math.max(0, v.rounds - Math.max(1, v.round) + 1) / v.rounds : 1;
+  const h = `<span class="ps-l">Отряд: ${esc(P(p.pos).name)}</span>${SIG}${batt(left)}<b>${String(d.getHours()).padStart(2, '0')}:${String(d.getMinutes()).padStart(2, '0')}</b>`;
+  const el = $('#phStatus'); if (el.dataset.h !== h) { el.innerHTML = h; el.dataset.h = h; }
+}
+setInterval(() => { if (S.game && S.screen === 'gameScreen') renderStatus(S.game); }, 20000);
+function mkSample(kind, mode) {
+  const c = mode === 'own' ? '#d0504a' : mode === 'npc' ? '#62ad5e' : mode === 'wild' ? '#9a9179' : '#c9bf9f';
+  const fill = mode === 'own' ? c : '#15140f', ink = mode === 'own' ? '#12110c' : mode === 'wild' ? '#d8cfb4' : mode === 'npc' ? c : '#e9e1c6';
+  return `<svg viewBox="-17 -17 34 34" aria-hidden="true">${kind === 'base' ? `<circle r="15.5" fill="none" stroke="${c}" stroke-width="2"/>` : ''}<circle r="12" fill="${fill}" stroke="${mode === 'own' ? '#12110c' : c}" stroke-width="2.2"${mode === 'wild' ? ' stroke-dasharray="4 3"' : ''}/><use href="#${KIND_ICO[kind]}" x="-8" y="-8" width="16" height="16" fill="none" stroke="${ink}" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"/></svg>`;
+}
+function legendHtml() {
+  let h = '<h3>Значки на карте<button class="btn sm ghost" data-act="legend">Закрыть</button></h3><h4>Места</h4>';
+  for (const k of ['base', 'site', 'camp', 'checkpoint', 'market', 'depot', 'lab', 'anomaly', 'heart']) h += `<div class="lg">${mkSample(k, 'plain')}<div><b>${esc(D.KINDS[k].name)}</b><span>${esc(D.KINDS[k].text)}</span></div></div>`;
+  h += '<h4>Чья точка</h4>';
+  h += `<div class="lg">${mkSample('site', 'own')}<div><b>Заливка цветом</b><span>Точка игрока: ваша или соперника, цвет группировки.</span></div></div>`;
+  h += `<div class="lg">${mkSample('site', 'npc')}<div><b>Цветное кольцо</b><span>Держит гарнизон группировки под управлением ИИ.</span></div></div>`;
+  h += `<div class="lg">${mkSample('site', 'wild')}<div><b>Пунктир</b><span>Ничья: мутанты и аномалии.</span></div></div>`;
+  h += `<div class="lg"><svg viewBox="-17 -17 34 34" aria-hidden="true"><path d="M9 -10 12.5 -6 9 -2 5.5 -6Z" fill="#8fd0da" stroke="#0e1a1c" stroke-width="1.2" transform="translate(-9 6) scale(1.6)"/></svg><div><b>Голубой ромб</b><span>На точке лежит артефакт или находка лаборатории.</span></div></div>`;
+  h += '<h4>Дороги и отряды</h4>';
+  h += `<div class="lg"><svg viewBox="0 0 34 34" aria-hidden="true"><path d="M3 24 31 10" stroke="#0b0b08" stroke-opacity=".55" stroke-width="7" stroke-linecap="round"/><path d="M3 24 31 10" stroke="#efe5c3" stroke-width="2.6" stroke-linecap="round"/></svg><div><b>Сплошная</b><span>Маршрут: 1 паёк.</span></div></div>`;
+  h += `<div class="lg"><svg viewBox="0 0 34 34" aria-hidden="true"><path d="M3 24 31 10" stroke="#efe5c3" stroke-width="4.4" stroke-linecap="round" stroke-dasharray="1 8"/></svg><div><b>Точки</b><span>Долгий маршрут: 2 пайка, событие чаще.</span></div></div>`;
+  h += `<div class="lg"><svg viewBox="0 0 34 34" aria-hidden="true"><path d="M3 24 31 10" stroke="#fff6dc" stroke-width="4" stroke-linecap="round"/><circle cx="31" cy="10" r="5" fill="none" stroke="#fff6dc" stroke-width="2" stroke-dasharray="3 2.5"/></svg><div><b>Яркая линия и пунктирный круг</b><span>Куда можно пойти в этот ход.</span></div></div>`;
+  h += `<div class="lg"><svg viewBox="-17 -17 34 34" aria-hidden="true"><circle r="12" fill="none" stroke="#f3ead0" stroke-width="2.2"/><circle r="9" fill="#62ad5e" stroke="#12110c" stroke-width="1.8"/><text y="4" text-anchor="middle" fill="#12110c" font-family="Sofia Sans Extra Condensed" font-weight="800" font-size="12">Л</text></svg><div><b>Жетон с буквой</b><span>Отряд игрока. Ваш — в светлом кольце.</span></div></div>`;
+  h += '<p class="note" style="margin:10px 0 0">Карту можно двигать мышью или пальцем, зум — колесом, щипком или кнопками справа. Нажмите на метку, чтобы увидеть оборону, гарнизон и запасы.</p>';
+  return h;
+}
+function howtoHtml() {
+  const open = store.get('howto', true);
+  let h = `<h2><button class="howto-h" data-act="howto" aria-expanded="${open}">Как играть<svg class="ico"><use href="#i-up" transform="rotate(${open ? 0 : 180} 12 12)"/></svg></button></h2>`;
+  if (!open) return h;
+  const rows = [
+    ['i-route', 'Ход', 'Нажмите метку на карте: «Штурмовать» чужую точку или «Перейти» на свою. Вылазка стоит провизию.'],
+    ['i-danger', 'Дорога', 'В пути бывают события. Решайте патронами, аптечкой или ответом на вопрос.'],
+    ['i-shield', 'Штурм', `Верный ответ — натиск +${R.mainHit}. Натиск больше обороны — точка ваша.`],
+    ['i-ammo', 'Патроны', `В гарнизон — точка крепче. На огневую поддержку — ещё вопрос и +${R.supportHit} натиска.`],
+    ['i-roof', 'Выброс', `Раз в ${R.emissionEvery} раунда. Вне укрытия — вопрос, ошибка ранит.`],
+    ['i-star', 'Победа', 'Больше всех очков к концу последнего раунда: точки, база и бонусы.']
+  ];
+  h += '<ol class="steps">' + rows.map(([i, b, t]) => `<li>${ico(i)}<div><b>${b}</b><span>${t}</span></div></li>`).join('') + '</ol>';
+  h += '<div class="howto-acts"><button class="btn sm ghost" data-act="legend">Значки на карте</button><button class="btn sm ghost" data-act="rules">Все правила</button></div>';
+  return h;
+}
+function renderHowto() { const el = $('#howto'), h = howtoHtml(); if (el.dataset.h !== h) { el.innerHTML = h; el.dataset.h = h; } }
+function toggleLegend(force) {
+  const lg = $('#maplegend'), open = force != null ? force : lg.classList.contains('hide');
+  if (open && !lg.innerHTML) lg.innerHTML = legendHtml();
+  lg.classList.toggle('hide', !open);
+  document.querySelectorAll('[data-act="legend"][aria-expanded]').forEach(b => b.setAttribute('aria-expanded', open));
+  if (open && window.innerWidth <= 980) $('#pda').scrollIntoView({ block: 'nearest', behavior: 'smooth' });
 }
 function renderTop(v) {
   const [a, b] = phaseText(v);
@@ -373,8 +492,14 @@ function myTurnPanel(v) {
     h += `<button class="mv" data-move="${m.to}" ${m.block ? 'disabled' : ''}><b>${esc(P(m.to).name)}</b><span class="side-tag">${kind}</span>
       <span class="meta"><span style="color:${tag.color}">${esc(tag.text)}</span>${m.own ? '' : `<span>${ico('i-shield')} оборона ${def.total}</span>`}<span>${ico('i-food')} ${m.cost ? '−' + m.cost + ' пров.' : 'бесплатно'}</span><span>${ico('i-danger')} событие ${pct(m.chance)}</span>${m.long ? '<span>долгий путь</span>' : ''}${m.block ? `<span style="color:var(--signal-ink)">${esc(m.block)}</span>` : ''}</span></button>`;
   }
-  h += `<button class="mv" data-act="rest"><b>Привал</b><span class="side-tag">ход закончится</span><span class="meta"><span>+${R.restFood} пров.</span><span>починка снаряжения</span><span>${here.owner === p.id && (P(p.pos).shelter || p.fac === 'scientists') ? 'лечит 1 ранение' : 'лечит только в укрытии на своей точке'}</span></span></button></div>`;
+  h += `<button class="mv" data-act="rest"><b>Привал</b><span class="side-tag">ход закончится</span><span class="meta"><span>+${R.restFood} пров.</span><span>починка снаряжения</span><span>${P(p.pos).kind === 'camp' || (here.owner === p.id && (P(p.pos).shelter || p.fac === 'scientists')) ? 'лечит 1 ранение' : 'лечит только в укрытии на своей точке'}</span></span></button></div>`;
   const sub = [];
+  if (E.canTrade(v, p.id)) {
+    for (const g of ['ammo', 'med', 'food']) for (const t of ['ammo', 'med', 'food']) {
+      if (g === t || p.res[g] < R.tradeGive || p.res[t] + R.tradeGet > E.capOf(p, t)) continue;
+      sub.push(`<button class="btn sm ghost" data-trade="${g}:${t}">${ico(RES_ICO[g])}−${R.tradeGive} → ${ico(RES_ICO[t])}+${R.tradeGet}</button>`);
+    }
+  }
   if (p.wounds) sub.push(`<button class="btn sm ghost" data-act="heal" ${p.res.med ? '' : 'disabled'}>${ico('i-med')}Перевязать (−1 апт.)</button>`);
   if (p.arts.bracelet && (p.wounds || p.gear === 'broken')) sub.push(`<button class="btn sm ghost" data-art="bracelet">${ico('i-art')}Браслет</button>`);
   if (here.owner === p.id && !v.flags.logi) {
@@ -564,7 +689,8 @@ function renderPop(v) {
   const ownerLine = o.owner != null ? `${emb(v.players[o.owner].fac)}<span>${esc(v.players[o.owner].name)} · ${esc(F(v.players[o.owner].fac).name)}${E.homeOf(v.players[o.owner]) === id ? ' · база группировки' : ''}</span>` : o.npc ? `${emb(o.npc)}<span>${esc(F(o.npc).name)} — гарнизон ИИ${o.contested ? ` · спорная с «${esc(F(o.contested).short)}»` : ''}</span>` : `<span>Ничья — мутанты и аномалии</span>`;
   const stock = ['ammo', 'med', 'food'].filter(k => o.stock[k]).map(k => `${o.stock[k]} ${D.RES[k].short}`).concat(o.stock.art ? ['артефакт'] : []).concat(o.fresh ? ['находка лаборатории'] : []);
   const prod = Object.keys(b.prod).map(k => `+${b.prod[k]} ${D.RES[k].short}`);
-  let h = `<h3>${esc(b.name)}<small>${esc(b.sub)}</small></h3><div class="owner" style="--c:${tag.color}">${ownerLine}</div><dl class="kv">`;
+  const kind = kindOf(v, o);
+  let h = `<h3>${esc(b.name)}<small>${esc(b.sub)}</small></h3><div class="owner" style="--c:${tag.color}">${ownerLine}</div><p class="kindline">${ico(KIND_ICO[kind])}<span><b>${esc(D.KINDS[kind].name)}.</b> ${esc(D.KINDS[kind].text)}</span></p><dl class="kv">`;
   h += `<dt>Оборона</dt><dd><b>${def.total}</b> · ${def.parts.map(x => esc(x.label.toLowerCase()) + ' ' + (x.v > 0 ? '+' : '') + x.v).join(', ')}</dd>`;
   h += `<dt>Гарнизон</dt><dd>${o.garrison} патр.</dd>`;
   h += `<dt>Запасы</dt><dd>${stock.length ? esc(stock.join(', ')) : 'пусто'}</dd>`;
@@ -583,8 +709,8 @@ function renderPop(v) {
   const svg = $('#map'), box = $('#mapbox').getBoundingClientRect(), m = svg.getScreenCTM();
   if (m && window.innerWidth > 980) {
     const pt = svg.createSVGPoint(); pt.x = b.x; pt.y = b.y; const s = pt.matrixTransform(m);
-    let x = s.x - box.left + 90, y = s.y - box.top - 40;
-    if (x + 310 > box.width) x = s.x - box.left - 400;
+    let x = s.x - box.left + 34, y = s.y - box.top - 60;
+    if (x + 310 > box.width) x = s.x - box.left - 334;
     y = Math.max(8, Math.min(y, box.height - pop.offsetHeight - 8));
     pop.style.left = Math.max(8, x) + 'px'; pop.style.top = y + 'px';
   }
@@ -650,10 +776,11 @@ function seg(sel, items, cur, on) {
 function render() {
   if (S.screen === 'lobby') return renderLobby();
   const v = S.game; if (!v || S.screen !== 'gameScreen') return;
-  renderTop(v); renderMap(v, $('#map'));
+  renderTop(v); renderStatus(v); renderHowto(); renderMap(v, $('#map'));
   const led = v.phase === 'finished' ? 'off' : ['assault', 'emission'].includes(v.phase) ? 'alert' : (isMyChoice(v) || (v.q && !v.q.revealed && v.q.parts.includes(v.you) && !v.q.answers[v.you])) ? 'turn' : 'wait';
   $('#pdaLed').dataset.s = led;
-  if (!S.mapScrolled && window.innerWidth <= 980) { const box = $('#mapbox'), my = P(me(v).pos); if (box.scrollWidth > box.clientWidth) { box.scrollLeft = my.x / 1000 * box.scrollWidth - box.clientWidth / 2; S.mapScrolled = true; } } renderNow(v); renderSquad(v); renderPlayers(v); renderLog(v); renderQuestion(v); renderPop(v);
+  if (!S.viewSet && $('#map').getBoundingClientRect().width) { S.viewSet = true; if (window.innerWidth <= 980) focusView($('#map'), me(v).pos, 600); else fitView($('#map')); }
+  renderNow(v); renderSquad(v); renderPlayers(v); renderLog(v); renderQuestion(v); renderPop(v);
   sounds(v, S.prev);
   if (v.phase === 'finished' && !S.finalShown) { S.finalShown = true; setTimeout(() => renderFinal(S.game), 900); }
 }
@@ -682,7 +809,9 @@ function renderMenu() {
     renderMap(v, board, { mini: true });
   }
   $('#nameIn').value = S.name;
-  const saved = store.get('soloSave', null);
+  let saved = store.get('soloSave', null);
+  // сохранение со старой карты после обновления игры не продолжить
+  if (saved && (!saved.st || !saved.st.points || saved.st.points.map(o => o.id).sort().join() !== D.POINTS.map(p => p.id).sort().join())) { store.del('soloSave'); saved = null; }
   $('#resumeBox').classList.toggle('hide', !saved);
   if (saved) { const p = saved.st.players[0]; $('#resumeText').textContent = `Незаконченная партия с ИИ: ${F(p.fac).name}, раунд ${saved.st.round} из ${saved.st.rounds}`; }
   $('#btnCreate').disabled = !S.online; $('#joinForm button').disabled = !S.online; $('#codeIn').disabled = !S.online;
@@ -700,7 +829,7 @@ function renderSetup() {
 function startSolo(saved) {
   SND.init();
   if (S.local) S.local.stop();
-  S.mode = 'solo'; S.finalShown = false; S.recSaved = false; S.mapScrolled = false; S.sel = null; S.numIn = {}; S.prev = null; S.offset = 0;
+  S.mode = 'solo'; S.finalShown = false; S.recSaved = false; S.viewSet = false; S.sel = null; S.numIn = {}; S.prev = null; S.offset = 0;
   if (saved) { S.local = new LocalGame(null, saved); return; }
   const others = shuffle(D.FACTIONS.filter(f => f.id !== S.fac)).slice(0, S.solo.opp);
   const names = shuffle(D.BOT_NAMES);
@@ -715,7 +844,7 @@ function saveName() { S.name = ($('#nameIn').value || '').trim().slice(0, 16); s
 /* ---------- правила ---------- */
 function rulesHTML() {
   const facRows = D.FACTIONS.map(f => `<tr><td>${esc(f.name)}</td><td>${esc(P(f.home).name)}</td><td><b>${esc(f.perk)}.</b> ${esc(f.perkText)}</td></tr>`).join('');
-  const pts = D.POINTS.map(p => `<tr><td>${esc(p.name)}</td><td>${p.npc ? esc(F(p.npc).short) : 'мутанты'}${p.contested ? ' / ' + esc(F(p.contested).short) : ''}</td><td class="n">${p.def}</td><td class="n">${p.danger}</td><td class="n">${p.value}</td><td>${Object.keys(p.prod).map(k => '+' + p.prod[k] + ' ' + D.RES[k].short).join(', ') || '—'}</td></tr>`).join('');
+  const pts = D.POINTS.map(p => `<tr><td>${esc(p.name)}</td><td>${esc(D.KINDS[p.kind].name)}</td><td>${p.npc ? esc(F(p.npc).short) : 'мутанты'}${p.contested ? ' / ' + esc(F(p.contested).short) : ''}</td><td class="n">${p.def}</td><td class="n">${p.danger}</td><td class="n">${p.value}</td><td>${Object.keys(p.prod).map(k => '+' + p.prod[k] + ' ' + D.RES[k].short).join(', ') || '—'}</td></tr>`).join('');
   return `<h2 id="rulesH">Правила</h2>
   <p>Играют от двух до четырёх группировок: люди и ИИ. Побеждает тот, у кого в конце больше очков. Очки — стоимость ваших точек (база ${R.homeValue}) плюс бонусы.</p>
   <h3>Раунд</h3><ul><li><b>Сводка.</b> Все отвечают на замер (ответ числом, ${R.timers.numeric} с). Точнее всех ходит первым и получает +${R.initiativeAmmo} патр., второй — +${R.initiativeFood} паёк.</li><li><b>Ходы.</b> По очереди каждый отряд делает одно основное действие: вылазку по маршруту или привал. Перевязка, артефакт и работа с гарнизоном не тратят ход.</li><li><b>Конец раунда.</b> Доход: база даёт +2 патр. и +1 паёк, остальные точки — свой доход. Гарнизоны ИИ пополняются, на спорных точках бывают стычки.</li><li><b>Выброс</b> после каждого ${R.emissionEvery}-го раунда: отряды вне укрытия отвечают на вопрос. Ошибка — ранение, верно — +${R.emissionBonus}. После выброса в Зоне появляются новые артефакты.</li></ul>
@@ -727,9 +856,12 @@ function rulesHTML() {
   <h3>Артефакты</h3><ul>${Object.values(D.ARTS).map(a => `<li><b>${esc(a.name)}</b> (${esc(a.when)}): ${esc(a.text)}</li>`).join('')}</ul><p>Каждый начинает с Пустышкой и Зудой. Остальные — из лабораторий, аномальных полей и событий.</p>
   <h3>Бонусы</h3><ul><li>Удачная оборона: +${R.defendBonus}.</li><li>Три верных ответа с вариантами подряд: +${R.streakBonus}.</li><li>Первый захват ЧАЭС: +${R.heartBonus}.</li></ul>
   <h3>Группировки</h3><table><tr><th>Группировка</th><th>База</th><th>Перк</th></tr>${facRows}</table>
-  <h3>Точки</h3><table><tr><th>Точка</th><th>Держит</th><th>Обор.</th><th>Опасн.</th><th>Очки</th><th>Доход</th></tr>${pts}</table>
+  <h3>Места на карте</h3><ul>${['camp', 'checkpoint', 'market', 'depot', 'anomaly', 'lab', 'heart'].map(k => `<li><b>${esc(D.KINDS[k].name)}.</b> ${esc(D.KINDS[k].text)}</li>`).join('')}</ul>
+  <h3>Карта</h3><p>Карту можно тянуть мышью или пальцем, зум — колесом, щипком или кнопками на экране. Нажмите на метку — откроется карточка точки: оборона, гарнизон, запасы, доход. Кнопка «Значки» объясняет все метки и линии.</p>
+  <h3>Точки</h3><table><tr><th>Точка</th><th>Тип</th><th>Держит</th><th>Обор.</th><th>Опасн.</th><th>Очки</th><th>Доход</th></tr>${pts}</table>
   <h3>Онлайн</h3><p>Комната до четырёх мест по коду. Таймер общий: срок задаёт сервер. Если игрок пропал из эфира, его место ждёт, а после двух пропущенных решений отрядом командует автопилот, пока игрок не вернётся. Вернуться можно с того же устройства или под тем же позывным.</p>
   <p>Клавиши: 1–4 — варианты ответа, цифры, «−» и Enter — замер, Esc — закрыть окно.</p>
+  <p class="note">Звуки мест: записи с Freesound под лицензией CC0 (авторы forfie, cookies+policy, Takkyi, caculo, IENBA, tambascot, dilsun, straget). Гитару у костра, гул и пси-фон игра синтезирует сама.</p>
   <div class="close"><button class="btn" data-act="rulesclose">Понятно</button></div>`;
 }
 
@@ -742,18 +874,22 @@ function toast(msg, bad, ms) {
 
 /* ---------- события интерфейса ---------- */
 document.addEventListener('click', e => {
-  const t = e.target.closest('button, .plate, [data-act]');
-  if (!t) { if (S.sel && !e.target.closest('#pop')) { S.sel = null; render(); } return; }
+  if (S.dragMoved) return;
+  const t = e.target.closest('button, .mk, [data-act]');
+  if (!t) { if (S.sel && !e.target.closest('#pop, .maplegend')) { S.sel = null; render(); } return; }
   const d = t.dataset;
-  if (t.classList.contains('plate')) {
+  if (t.classList.contains('mk')) {
     if (t.closest('#menuBoard')) return;
-    SND.init(); S.sel = S.sel === d.id ? null : d.id; render(); return;
+    SND.init(); S.sel = S.sel === d.id ? null : d.id;
+    if (S.sel && SND.on && window.ZoneAmbience) ZoneAmbience.play(SND.ctx, d.id, P(d.id).kind);
+    render(); return;
   }
   if (d.move) { SND.click(); S.sel = null; act({ type: 'move', to: d.move }); return; }
   if (d.ev) { SND.click(); act({ type: 'event', opt: d.ev }); return; }
   if (d.sup != null && d.sup !== '') { SND.click(); act({ type: 'support', go: d.sup === '1' }); return; }
   if (d.art) { SND.geiger(6, .3); act({ type: 'art', art: d.art, qid: S.game && S.game.q ? S.game.q.id : undefined }); return; }
   if (d.logi) { SND.click(); act({ type: 'logistics', op: d.logi, n: +d.n }); return; }
+  if (d.trade) { SND.click(); const [give, get] = d.trade.split(':'); act({ type: 'trade', give, get }); return; }
   if (d.ans != null && d.ans !== '') { SND.click(); act({ type: 'answer', qid: S.game.q.id, choice: +d.ans }); return; }
   if (d.pad) { padPress(d.pad); return; }
   if (d.fac && t.closest('#facs')) { S.fac = d.fac; store.set('fac', S.fac); SND.init(); SND.click(); renderSetup(); return; }
@@ -763,6 +899,13 @@ document.addEventListener('click', e => {
     case 'rest': SND.click(); act({ type: 'rest' }); break;
     case 'heal': SND.click(); act({ type: 'heal' }); break;
     case 'popclose': S.sel = null; render(); break;
+    case 'zin': { const m = $('#map'), r = m.getBoundingClientRect(); zoomAt(m, r.left + r.width / 2, r.top + r.height / 2, 1 / 1.4); break; }
+    case 'zout': { const m = $('#map'), r = m.getBoundingClientRect(); zoomAt(m, r.left + r.width / 2, r.top + r.height / 2, 1.4); break; }
+    case 'zfit': fitView($('#map')); break;
+    case 'legend': toggleLegend(); break;
+    case 'mapback': if (!$('#maplegend').classList.contains('hide')) toggleLegend(false); else if (S.sel) { S.sel = null; render(); } break;
+    case 'howto': store.set('howto', !store.get('howto', true)); renderHowto(); break;
+    case 'rules': $('#btnRules').click(); break;
     case 'qhide': S.qHidden = S.game.q.id; render(); break;
     case 'final': renderFinal(S.game); break;
     case 'finalclose': $('#final').classList.add('hide'); break;
@@ -778,11 +921,11 @@ document.addEventListener('change', e => {
   if (s) send({ t: 'lobby', op: 'faction', seat: +s.dataset.facSeat, fac: s.value });
 });
 document.addEventListener('keydown', e => {
-  if (e.key === 'Escape') { $('#rules').classList.add('hide'); if (S.sel) { S.sel = null; render(); } return; }
+  if (e.key === 'Escape') { $('#rules').classList.add('hide'); if (!$('#maplegend').classList.contains('hide')) toggleLegend(false); if (S.sel) { S.sel = null; render(); } return; }
   const v = S.game; if (!v || S.screen !== 'gameScreen') return;
   if (e.target.matches('input, select, textarea')) return;
   const q = v.q;
-  if ((e.key === 'Enter' || e.key === ' ') && e.target.classList && e.target.classList.contains('plate')) { e.preventDefault(); e.target.dispatchEvent(new MouseEvent('click', { bubbles: true })); return; }
+  if ((e.key === 'Enter' || e.key === ' ') && e.target.classList && e.target.classList.contains('mk')) { e.preventDefault(); e.target.dispatchEvent(new MouseEvent('click', { bubbles: true })); return; }
   if (!q || q.revealed || !q.parts.includes(v.you) || q.answers[v.you]) return;
   if (q.kind === 'mc' && /^[1-4]$/.test(e.key)) { const i = +e.key - 1; if (!(q.removed[v.you] || []).includes(i)) { SND.click(); act({ type: 'answer', qid: q.id, choice: i }); } }
   if (q.kind === 'num') {
@@ -815,7 +958,7 @@ $('#copyLink').onclick = () => {
 $('#btnRules').onclick = () => { $('#rulesBody').innerHTML = rulesHTML(); $('#rules').classList.remove('hide'); };
 $('#rules').onclick = e => { if (e.target.id === 'rules') $('#rules').classList.add('hide'); };
 const sndBtn = () => { $('#btnSound').innerHTML = ico(SND.on ? 'i-sound' : 'i-mute'); $('#btnSound').setAttribute('aria-label', SND.on ? 'Выключить звук' : 'Включить звук'); };
-$('#btnSound').onclick = () => { SND.on = !SND.on; store.set('sound', SND.on); SND.init(); sndBtn(); };
+$('#btnSound').onclick = () => { SND.on = !SND.on; store.set('sound', SND.on); SND.init(); sndBtn(); if (!SND.on && window.ZoneAmbience) ZoneAmbience.stop(); };
 $('#btnExit').onclick = () => {
   if (Date.now() - S.exitArm > 3000) { S.exitArm = Date.now(); toast(S.mode === 'online' ? 'Нажмите ещё раз, чтобы выйти. Ваш отряд перейдёт на автопилот.' : 'Нажмите ещё раз, чтобы выйти. Партия сохранится.'); return; }
   if (S.mode === 'online') send({ t: 'leave' });

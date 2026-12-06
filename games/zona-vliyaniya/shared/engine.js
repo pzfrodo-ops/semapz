@@ -188,7 +188,8 @@
       const key = routeKey(p.pos, r.to);
       const guide = p.boosts.includes('guide');
       const cost = guide ? 0 : (r.long && p.fac !== 'loners' ? R.longRouteFood : R.sortieFood);
-      let chance = guide ? 0 : R.eventChance[P(r.to).danger] + (r.long ? R.longRouteEventBonus : 0) - (p.fac === 'loners' ? 0.1 : 0);
+      const fromCp = P(p.pos).kind === 'checkpoint' && pt(st, p.pos).owner === seat;
+      let chance = guide || fromCp ? 0 : R.eventChance[P(r.to).danger] + (r.long ? R.longRouteEventBonus : 0) - (p.fac === 'loners' ? 0.1 : 0);
       chance = Math.max(0, Math.min(0.9, chance));
       let block = '';
       if (st.closed[key]) block = `Маршрут перекрыт ещё ${st.closed[key]} р.`;
@@ -217,7 +218,7 @@
   function startTurn(st, now) {
     if (st.turnIdx >= st.order.length) return roundEnd(st, now);
     st.turn = st.order[st.turnIdx];
-    st.phase = 'turn'; st.stage = 'choose'; st.flags = { logi: false };
+    st.phase = 'turn'; st.stage = 'choose'; st.flags = { logi: false, trade: false };
     st.q = null; st.ev = null; st.as = null; st.sortie = null;
     st.deadline = now + R.timers.decision * 1000;
   }
@@ -231,7 +232,7 @@
     const p = pl(st, st.turn), here = pt(st, p.pos);
     const f = addRes(p, 'food', R.restFood);
     let healed = false;
-    if (p.wounds > 0 && here.owner === p.id && (P(p.pos).shelter || p.fac === 'scientists')) { p.wounds--; healed = true; }
+    if (p.wounds > 0 && (P(p.pos).kind === 'camp' || (here.owner === p.id && (P(p.pos).shelter || p.fac === 'scientists')))) { p.wounds--; healed = true; }
     const fixed = p.gear === 'broken'; p.gear = 'ok';
     log(st, `${p.name}${auto ? ' не успел решить и' : ''} устраивает привал: ${f ? `+${f} пров.` : 'провизия полна'}${healed ? ', ранение залечено' : ''}${fixed ? ', снаряжение починено' : ''}`, p.id);
     st.last = { kind: 'rest', seat: p.id };
@@ -410,7 +411,7 @@
         if (target.stock.art) { for (let i = 0; i < target.stock.art; i++) { const id = rpick(st, Object.keys(D.ARTS)); p.arts[id]++; extras.push('«' + D.ARTS[id].name + '»'); } }
         if (target.fresh) { const id = rpick(st, Object.keys(D.ARTS)); p.arts[id]++; extras.push('«' + D.ARTS[id].name + '» из лаборатории'); target.fresh = false; }
         if (base.heart && !st.heartTaken) { st.heartTaken = true; p.bonus += R.heartBonus; extras.push(`+${R.heartBonus} за первый захват ЧАЭС`); }
-        if (p.fac === 'mercs') { p.bonus += 50; extras.push('+50 по контракту'); }
+        if (p.fac === 'mercs') { const g = addRes(p, 'ammo', R.mercAmmo); if (g) extras.push(`+${g} патр. по контракту`); }
         if (defender) defender.stats.lost++;
         target.owner = p.id; target.npc = null; target.garrison = 0; target.gmax = 0; target.stock = { ammo: 0, med: 0, food: 0, art: 0 };
         p.pos = as.point;
@@ -471,7 +472,8 @@
         else log(st, `${p.name}: ${wound(st, p, 1)} от выброса`, s, 'bad');
       }
     }
-    const cand = rshuffle(st, st.points.filter(o => o.owner == null && !o.stock.art)).slice(0, 2);
+    const fields = st.points.filter(o => P(o.id).kind === 'anomaly' && !o.stock.art);
+    const cand = fields.concat(rshuffle(st, st.points.filter(o => o.owner == null && !o.stock.art && !fields.includes(o))).slice(0, 2));
     cand.forEach(o => o.stock.art = 1);
     if (cand.length) log(st, `После выброса новые аномальные поля: ${cand.map(o => P(o.id).name).join(', ')}`, null, 'sys');
     st.stage = 'res'; st.waitUntil = now + (st.q ? R.pauses.reveal : 2500) * SP();
@@ -506,6 +508,7 @@
         else { p.res.med--; p.wounds--; log(st, `${p.name} перевязывает раны (−1 апт.)`, seat); }
         break;
       case 'logistics': err = logistics(st, seat, a); break;
+      case 'trade': err = trade(st, seat, a); break;
       case 'rest': if (!isMyChoice(st, seat)) err = 'Сейчас не ваш ход'; else { p.missed = 0; doRest(st, now, false); } break;
       case 'move': {
         if (!isMyChoice(st, seat)) { err = 'Сейчас не ваш ход'; break; }
@@ -538,6 +541,24 @@
     return { ok: true };
   }
   function isMyChoice(st, seat) { return st.phase === 'turn' && st.stage === 'choose' && st.turn === seat; }
+  // Барахолка: 3 единицы одного припаса на 2 другого, раз за ход, ход не тратится.
+  function canTrade(st, seat) {
+    const p = pl(st, seat);
+    return !!p && isMyChoice(st, seat) && P(p.pos).kind === 'market' && !(st.flags && st.flags.trade);
+  }
+  function trade(st, seat, a) {
+    const p = pl(st, seat);
+    if (!isMyChoice(st, seat)) return 'Сейчас не ваш ход';
+    if (P(p.pos).kind !== 'market') return 'Обмен только на барахолке';
+    if (st.flags.trade) return 'На барахолке уже менялись в этот ход';
+    if (!RES_KEYS.includes(a.give) || !RES_KEYS.includes(a.get) || a.give === a.get) return 'Неизвестный обмен';
+    if (p.res[a.give] < R.tradeGive) return 'Не хватает припасов на обмен';
+    if (p.res[a.get] + R.tradeGet > capOf(p, a.get)) return 'Столько не унести';
+    p.res[a.give] -= R.tradeGive; p.res[a.get] += R.tradeGet;
+    st.flags.trade = true;
+    log(st, `${p.name} меняется на барахолке: −${R.tradeGive} ${D.RES[a.give].short} → +${R.tradeGet} ${D.RES[a.get].short}`, seat);
+    return null;
+  }
   function logistics(st, seat, a) {
     const p = pl(st, seat);
     if (!isMyChoice(st, seat)) return 'Сейчас не ваш ход';
@@ -618,6 +639,11 @@
     const p = pl(st, seat), here = pt(st, p.pos);
     if (p.wounds && p.res.med && (p.wounds >= 2 || rnd(st) < 0.7)) return act(st, seat, { type: 'heal' }, now);
     if ((p.wounds || p.gear === 'broken') && p.arts.bracelet && !p.res.med) return act(st, seat, { type: 'art', art: 'bracelet' }, now);
+    if (canTrade(st, seat)) {
+      const need = RES_KEYS.filter(k => p.res[k] + R.tradeGet <= capOf(p, k)).sort((a, b) => p.res[a] / capOf(p, a) - p.res[b] / capOf(p, b))[0];
+      const spare = RES_KEYS.filter(k => k !== need && p.res[k] - R.tradeGive >= (k === 'food' ? 3 : k === 'ammo' ? 8 : 1)).sort((a, b) => p.res[b] / capOf(p, b) - p.res[a] / capOf(p, a))[0];
+      if (need && spare && p.res[need] / capOf(p, need) < 0.4) return act(st, seat, { type: 'trade', give: spare, get: need }, now);
+    }
     if (!st.flags.logi && here.owner === seat && here.garrison <= 5 && p.res.ammo >= 18) return act(st, seat, { type: 'logistics', op: 'put', n: p.res.ammo >= 24 ? 10 : 5 }, now);
     const leader = st.players.reduce((a, b) => scoreOf(st, a.id) >= scoreOf(st, b.id) ? a : b);
     let best = null, bv = 30;
@@ -810,5 +836,5 @@
     return out;
   }
 
-  return { create, act, tick, view, setOnline, pending, scoreOf, defense, natisk, moves, supportCost, canSupport, capOf, homeOf, ownerName, routeKey, isHomeOf };
+  return { create, act, tick, view, setOnline, pending, scoreOf, defense, natisk, moves, supportCost, canSupport, canTrade, capOf, homeOf, ownerName, routeKey, isHomeOf };
 });

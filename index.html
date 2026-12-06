@@ -166,6 +166,13 @@ h1,h2,.ticks b,.final h2{font-family:var(--display);font-weight:700;letter-spaci
 .prod{background:#fff;border-radius:30px;overflow:hidden;display:flex;flex-direction:column;transition:transform .5s cubic-bezier(.2,.7,.2,1),box-shadow .5s}
 .prod:hover{transform:translateY(-8px);box-shadow:0 40px 80px -40px rgba(0,0,0,.35)}
 .prod.w2{grid-column:span 2}
+.prod.w3{grid-column:1/-1;flex-direction:row}
+.prod.w3 .vis{flex:1.45;min-width:0;grid-template-columns:minmax(0,1fr);height:auto;min-height:380px;padding:28px 0;background:radial-gradient(120% 110% at 25% 0%,#3d2c17 0%,#1c1912 48%,#12110c 100%)}
+.prod.w3 .info{flex:1;min-width:0;justify-content:center}
+.prod.w3 .m-screen img{height:auto}
+.prod.w3 .m-screen{width:90%;box-shadow:0 0 0 1px rgba(255,255,255,.12),0 30px 70px -24px rgba(198,90,40,.55)}
+.feat{display:flex;flex-wrap:wrap;gap:6px 8px;margin:0;padding:0;list-style:none}
+.feat li{font-size:14px;font-weight:600;color:#1d1d1f;background:#f2f2f5;border-radius:999px;padding:5px 12px}
 .vis{position:relative;height:300px;overflow:hidden;display:grid;place-items:center}
 .vis.dk{background:radial-gradient(120% 90% at 70% 0%,#16203f 0%,#0b0b12 60%)}
 .vis.lt{background:linear-gradient(160deg,#eef2fb 0%,#fdf3e6 100%)}
@@ -487,6 +494,8 @@ body.ck-open .mbar{display:none}
 @media (max-width:1060px){
   .bento{grid-template-columns:1fr 1fr}
   .prod.w2{grid-column:span 2}
+  .prod.w3{flex-direction:column}
+  .prod.w3 .vis{min-height:0;height:auto;padding:24px 0}
   .flow{grid-template-columns:1fr 1fr}
   .flow li:nth-child(3){border-left:0}
   .flow li:nth-child(n+3){border-top:1px solid #e5e5ea}
@@ -501,6 +510,8 @@ body.ck-open .mbar{display:none}
   .wrap{padding:0 20px}
   .bento{grid-template-columns:1fr}
   .prod.w2{grid-column:auto}
+  .prod.w3{grid-column:auto}
+  .prod.w3 .vis{padding:16px 0}
   .vis{height:260px}
   .m-auto{display:block;position:relative;width:100%;height:100%}
   .m-paper{position:absolute;left:16px;top:16px;width:170px;height:170px;font-size:15px;line-height:22px;padding:12px 14px}
@@ -1060,8 +1071,21 @@ html.dlg-lock{overflow:hidden}
       </div>
 
       <div class="grp" id="games">
-        <div class="grp-h"><h3>5. Игры и головоломки</h3><p>Логические игры и квесты: в браузере и для печати</p></div>
+        <div class="grp-h"><h3>5. Игры и головоломки</h3><p>Викторины, логические игры и квесты: в браузере и для печати</p></div>
         <div class="bento">
+        <article data-k="games" class="prod w3 rv">
+          <div class="vis">
+            <a class="m-screen" href="games/zona-vliyaniya/" aria-label="Играть в «Зону влияния»"><img src="img/game-zona.jpg" alt="Карта Зоны и панель штурма в игре «Зона влияния»" width="1280" height="720" loading="lazy" decoding="async"><span class="m-play" aria-hidden="true"></span></a>
+            <span class="tag-ex">пример работы</span>
+          </div>
+          <div class="info">
+            <h3>Игра «Зона влияния»</h3>
+            <p>Викторина-стратегия по мотивам «Сталкера»: группировки делят Зону, а точки берут знаниями, патронами и тактикой. Карта из 15 локаций, припасы, события в пути и штурмы под таймером.</p>
+            <ul class="feat"><li>8 группировок</li><li>320+ вопросов</li><li>соперники ИИ</li><li>онлайн-режим до 4 игроков</li></ul>
+            <p class="term">На сайте — игра с ИИ · на телефоне и компьютере · бесплатно</p>
+            <a class="demo-btn" href="games/zona-vliyaniya/">Играть в «Зону влияния»</a>
+          </div>
+        </article>
         <article data-k="games" class="prod w2 rv">
           <div class="vis dk">
             <a class="m-screen" href="games/dvortsovye-tayny/" aria-label="Играть в «Дворцовые тайны»"><img src="img/game-dvortsy.jpg" alt="" loading="lazy" decoding="async"><span class="m-play" aria-hidden="true"></span></a>

@@ -105,7 +105,7 @@ h1,h2,.ticks b,.final h2{font-family:var(--display);font-weight:700;letter-spaci
 .hero .sub{font-size:clamp(18px,1.8vw,22px);color:#d1d1d6;max-width:44ch;margin-top:24px;font-weight:500}
 .ticks{display:flex;flex-wrap:wrap;gap:18px 40px;margin-top:56px}
 .ticks b{display:block;font-size:26px;letter-spacing:-.03em;color:#F2C46D}
-.ticks span{color:#c7c7cc;font-size:16px;display:block;max-width:24ch;line-height:1.35;margin-top:4px}
+.ticks span{color:#dcdce1;font-size:17px;display:block;max-width:26ch;line-height:1.4;margin-top:6px}
 
 /* statement */
 .statement{padding:150px 0 50px}
@@ -688,6 +688,9 @@ h1,h2,.ticks b,.final h2{font-weight:600;letter-spacing:-.025em}
 .shop .lede{text-align:center;margin-left:auto;margin-right:auto;text-wrap:balance}
 .shop .pick{justify-content:center}
 .shop .pick .q{width:100%;text-align:center;margin-right:0}
+.pick .pick-row{display:flex;flex-wrap:wrap;justify-content:center;align-items:center;gap:10px;width:100%}
+.pick .pick-h{font-size:13px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:#5a5a5f;margin-right:4px}
+@media (max-width:680px){.pick .pick-h{width:100%;text-align:center;margin:6px 0 0}}
 @media (max-width:680px){.sec-title{font-size:24px;border-radius:24px;padding:.5em .9em}}
 /* v19: форма заявки не растягивается на всю ширину */
 .order-grid{max-width:1120px;margin-left:auto;margin-right:auto}
@@ -749,17 +752,17 @@ html.dlg-lock{overflow:hidden}
     <canvas id="field" aria-hidden="true"></canvas>
     <div class="wrap">
       <h1>Вы объясняете задачу, <span class="grad">я переведу её на язык нейросетей</span></h1>
-      <p class="sub">Помогаю разобраться в нейросетях и сделать ваш продукт интереснее. От учёта склада и зарплаты до фото, видео, сайтов и 3D-моделей.</p>
+      <p class="sub">Учёт, документы, реклама и контент для малого бизнеса и частных задач. Рутину делают нейросети, а я проверяю результат и отвечаю за него.</p>
       <div class="offers"><span class="offer"><svg width="22" height="22" viewBox="0 0 22 22" aria-hidden="true"><circle cx="11" cy="11" r="11" fill="#F2C46D"/><path d="M6.5 11.3l3 3 6-6.3" fill="none" stroke="#1a1200" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg><span><b>Бесплатно</b> разберу задачу</span></span><span class="offer"><svg width="22" height="22" viewBox="0 0 22 22" aria-hidden="true"><circle cx="11" cy="11" r="11" fill="#F2C46D"/><path d="M6.5 11.3l3 3 6-6.3" fill="none" stroke="#1a1200" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg><span>Покажу пример <b>на ваших данных</b></span></span></div>
       <div class="cta-row">
-        <a class="btn btn-light" href="mailto:pz.sam@yandex.ru">Написать на почту</a>
-        <a class="btn btn-line" href="https://www.avito.ru/user/81c87984345cf748bfb98c0b51673621/profile">Написать на Авито</a>
-        <a class="btn btn-text" href="https://t.me/semapz">Telegram @semapz</a>
+        <button type="button" class="btn btn-light yaf-open">Оставить заявку</button>
+        <a class="btn btn-line" href="https://t.me/semapz">Telegram @semapz</a>
+        <a class="btn btn-text" href="mailto:pz.sam@yandex.ru">Написать на почту</a>
       </div>
       <div class="ticks">
-        <div><b>Ответ за 1 час</b><span>Оценю задачу и сразу назову цену и срок работы. Срочно тоже можно</span></div>
-        <div><b>Официально</b><span>Работаю как самозанятый, по договору. Подпишу договор о неразглашении</span></div>
-        <div><b>Без выходных</b><span>Отвечаю на почте, на Авито и в Telegram каждый день, вечером тоже</span></div>
+        <div><b>Ответ за 1 час</b><span>Цена и срок сразу после разбора задачи. Срочные задачи — по отдельному тарифу</span></div>
+        <div><b>Официально</b><span>Самозанятый: договор и чек на каждую оплату. Соглашение о неразглашении по запросу</span></div>
+        <div><b>Без выходных</b><span>Ответ в Telegram и на почте каждый день, в том числе вечером</span></div>
       </div>
     </div>
   </section>
@@ -825,20 +828,12 @@ html.dlg-lock{overflow:hidden}
   <section class="light shop" id="shop">
     <div class="wrap">
       <h2 class="sec-title rv">Выберите, что сделать</h2>
-      <p class="lede rv">Нажмите <a class="lede-link" href="#order">Заказать</a>, и задача сразу попадёт в заявку. Нужно срочно? Сделаю в первую очередь за +50% к цене.</p>
+      <p class="lede rv">Нажмите <a class="lede-link" href="#order">Заказать</a>, и задача сразу попадёт в заявку.</p>
 
       <div class="pick" role="group" aria-label="Подбор услуги по задаче" id="pick">
         <span class="q">Что у вас сейчас?</span>
-        <button type="button" data-k="uchet" aria-pressed="false">Учёт в тетради или Excel</button>
-        <button type="button" data-k="docs" aria-pressed="false">Нужно оформить документ</button>
-        <button type="button" data-k="mp" aria-pressed="false">Продаю на маркетплейсе</button>
-        <button type="button" data-k="site" aria-pressed="false">Нужен сайт</button>
-        <button type="button" data-k="smm" aria-pressed="false">Веду соцсети</button>
-        <button type="button" data-k="video" aria-pressed="false">Нужен ролик</button>
-        <button type="button" data-k="clips" aria-pressed="false">Нарезка клипов из игры</button>
-        <button type="button" data-k="photo" aria-pressed="false">Обработать фото с отпуска</button>
-        <button type="button" data-k="text" aria-pressed="false">Написать или поправить текст</button>
-        <button type="button" data-k="tr" aria-pressed="false">Перевести</button>
+        <span class="pick-row"><span class="pick-h">Для бизнеса</span><button type="button" data-k="uchet" aria-pressed="false">Учёт в тетради или Excel</button><button type="button" data-k="mp" aria-pressed="false">Продаю на маркетплейсе</button><button type="button" data-k="site" aria-pressed="false">Нужен сайт</button><button type="button" data-k="smm" aria-pressed="false">Веду соцсети</button><button type="button" data-k="video" aria-pressed="false">Нужен ролик</button></span>
+        <span class="pick-row"><span class="pick-h">Для себя</span><button type="button" data-k="docs" aria-pressed="false">Нужно оформить документ</button><button type="button" data-k="text" aria-pressed="false">Написать или поправить текст</button><button type="button" data-k="photo" aria-pressed="false">Обработать фото</button><button type="button" data-k="tr" aria-pressed="false">Перевести</button></span>
         <button type="button" data-k="all" class="all" aria-pressed="false">Показать всё ↓</button>
       </div>
 
@@ -1009,7 +1004,7 @@ html.dlg-lock{overflow:hidden}
             <h3>Логотип</h3>
             <p>Три варианта, векторные файлы, версии для вывески и соцсетей.</p>
             <p class="term">Срок 3–5 дней</p>
-            <div class="buy"><b>от 2 500 ₽<small>за логотип, 3 круга правок</small></b><button class="order-btn" data-svc="Логотип">Заказать</button></div>
+            <div class="buy"><b>от 2 500 ₽<small>за логотип, 3 круга согласования</small></b><button class="order-btn" data-svc="Логотип">Заказать</button></div>
           </div>
         </article>
         </div>
@@ -1043,8 +1038,8 @@ html.dlg-lock{overflow:hidden}
         </article>
         <div class="mini stack">
         <article data-k="clips video smm" class="prod rv"><div class="ico" aria-hidden="true"><svg width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M10 9.5v5l4.5-2.5z"/></svg></div><div class="info">
-            <h3>Нарезка клипов</h3>
-            <p>Короткие клипы из игр и стримов для Shorts, Reels и VK Клипов.</p>
+            <h3>Клипы из длинных видео</h3>
+            <p>Короткие клипы из стримов, вебинаров и интервью для Shorts, Reels и VK Клипов.</p>
             <p class="term">Срок 1–2 дня</p>
             <div class="buy"><b>от 2 500 ₽<small>за 5 коротких клипов</small></b><button class="order-btn" data-svc="Нарезка клипов">Заказать</button></div>
           </div>
@@ -1109,10 +1104,10 @@ html.dlg-lock{overflow:hidden}
     <div class="wrap">
       <h2 class="sec-title rv">Как работаем</h2>
       <ol class="flow rv">
-        <li><b>Разбор</b><span>Бесплатно. В течение часа отвечаю, что сделаю, за какой срок и сколько это стоит. Срочно можно за +50%</span></li>
+        <li><b>Разбор</b><span>Бесплатно. В течение часа — что получится, в какой срок и сколько это стоит</span></li>
         <li><b>Начало работы</b><span>Разбираю задачу и вместе с вами составляю ТЗ, чтобы точно понять, что вы хотите получить</span></li>
-        <li><b>Работа</b><span><strong class="tag">Предоплата 50%</strong> Три правки уже входят в цену</span></li>
-        <li><b>Готово</b><span>Если есть правки, исправляем. Затем отдаю файлы, показываю, как пользоваться, и остаюсь на связи</span></li>
+        <li><b>Работа</b><span><strong class="tag">Аванс 50%</strong> Остаток после приёмки. Три круга согласования входят в цену</span></li>
+        <li><b>Готово</b><span>Вы принимаете работу, получаете файлы и короткую инструкцию. Поддержка после сдачи остаётся</span></li>
       </ol>
     </div>
   </section>
@@ -1152,7 +1147,7 @@ html.dlg-lock{overflow:hidden}
       <div class="qa">
         <details><summary>Почему я не могу сделать это сам?</summary><p>Можете, но придётся потратить недели. Нейросетей сотни, у каждой свои правила, ограничения доступа из России, оплата и настройки. А ещё каждый результат нужно проверять, потому что ИИ ошибается в цифрах и фактах. Я делаю это каждый день, поэтому вы получаете готовый результат и не платите за эксперименты.</p></details>
         <details><summary>Зачем мне это, если всё и так работает?</summary><p>Чтобы рутина не съедала ваши вечера и выходные. Оставьте скучные задачи мне.</p></details>
-        <details><summary>Что если результат не понравится?</summary><p>Поэтому начинаем с бесплатного разбора и вместе составляем ТЗ. Три правки входят в цену. Предоплата 50% только за согласованный этап.</p></details>
+        <details><summary>Что если результат не понравится?</summary><p>Поэтому начинаем с бесплатного разбора и вместе составляем ТЗ. Три круга согласования входят в цену. Аванс 50% — только за согласованный этап, остаток после приёмки.</p></details>
         <details><summary>Я боюсь нейросетей. Это законно?</summary><p>Пользоваться нейросетями в работе законно. А разбираться в них вам не нужно. Вы рассказываете задачу обычными словами, а с нейросетями работаю я. На выходе получаете понятный файл, таблицу, сайт или ролик.</p></details>
         <details><summary>Зачем мне разбираться в новых технологиях?</summary><p>Не нужно, это моя работа. Вы получаете понятные таблицы, несколько кнопок и короткую инструкцию. Покажу вам или сотруднику, как работать, и останусь на связи.</p></details>
         <details><summary>Нужно покупать дорогие программы?</summary><p>Нет, покупать ничего не нужно. Работаю на своей стороне и подскажу, что лучше подойдёт в вашей ситуации. Обычно хватает Excel или бесплатных Google Таблиц.</p></details>
@@ -1173,7 +1168,7 @@ html.dlg-lock{overflow:hidden}
     <div class="wrap">
       <h2 class="rv">Начнём?</h2>
       <p class="rv">Опишите задачу. Ответ и цена обычно в течение часа, без выходных.</p>
-      <div class="cta-row rv"><a class="btn btn-glow" href="mailto:pz.sam@yandex.ru">Написать на почту</a><a class="btn btn-line" href="https://www.avito.ru/user/81c87984345cf748bfb98c0b51673621/profile">Написать на Авито</a><a class="btn btn-line" href="https://t.me/semapz">Telegram @semapz</a></div>
+      <div class="cta-row rv"><button type="button" class="btn btn-glow yaf-open">Оставить заявку</button><a class="btn btn-line" href="https://t.me/semapz">Telegram @semapz</a><a class="btn btn-line" href="mailto:pz.sam@yandex.ru">Написать на почту</a></div>
       <div class="contact-line"><span>pz.sam@yandex.ru</span><button class="copy" type="button" data-copy="pz.sam@yandex.ru">Скопировать почту</button></div>
     </div>
   </section>
@@ -1231,7 +1226,7 @@ html.dlg-lock{overflow:hidden}
     </g>
   </symbol>
 </defs></svg>
-<div class="mbar" id="mbar" aria-hidden="true"><a class="btn btn-light" href="mailto:pz.sam@yandex.ru" tabindex="-1">Написать на почту</a><a class="btn btn-line" href="https://www.avito.ru/user/81c87984345cf748bfb98c0b51673621/profile" tabindex="-1">Авито</a></div>
+<div class="mbar" id="mbar" aria-hidden="true"><button type="button" class="btn btn-light yaf-open" tabindex="-1">Оставить заявку</button><a class="btn btn-line" href="https://t.me/semapz" tabindex="-1">Telegram</a></div>
 
 <dialog class="dlg" id="demoDlg" aria-labelledby="dlgTitle">
   <div class="dlg-head"><h3 id="dlgTitle">Пример учёта автосервиса</h3><button class="dlg-x" type="button" aria-label="Закрыть пример">×</button></div>
@@ -1470,7 +1465,7 @@ document.querySelectorAll('.lede-link').forEach(function(a){a.addEventListener('
   d.addEventListener('close',onClose);
   document.getElementById('yafX').addEventListener('click',close);
   d.addEventListener('click',function(e){if(e.target===d)close();});
-  document.getElementById('yafOpen').addEventListener('click',function(){open(null,this);});
+  document.querySelectorAll('.yaf-open').forEach(function(b){b.addEventListener('click',function(){open(null,this);});});
   document.querySelectorAll('.order-btn').forEach(function(b){b.addEventListener('click',function(){open(ids[b.dataset.svc],b);});});
   var sent=false;
   window.addEventListener('message',function(e){
@@ -1506,31 +1501,12 @@ document.querySelectorAll('.lede-link').forEach(function(a){a.addEventListener('
   if(sc){var v=sc.querySelector('video');new IntersectionObserver(function(es){es.forEach(function(e){if(e.isIntersecting){var p=v.play();if(p&&p.catch)p.catch(function(){});}else v.pause();});},{threshold:.25}).observe(sc);}
 })();
 
-/* fly-through: the hero flies off into the stars, next blocks arrive from the depth and leave upward */
-(function(){
-  if(reduce)return;
-  var hero=document.querySelector('.hero'),hw=hero.querySelector('.wrap'),cv=document.getElementById('field'),
-      wraps=[].slice.call(document.querySelectorAll('main > section:not(.hero):not(.scene) > .wrap')),busy=false;
-  wraps.forEach(function(w){w.style.willChange='transform,opacity';});
-  function e(x){x=Math.min(1,Math.max(0,x));return x*x*(3-2*x);}
-  function u(){busy=false;var vh=innerHeight,hr=hero.getBoundingClientRect(),hl=e(-hr.top/(hr.height*.75));
-    hw.style.transform='translateY('+(-hl*70).toFixed(1)+'px) scale('+(1+hl*.14).toFixed(4)+')';hw.style.opacity=(1-hl*.95).toFixed(3);
-    cv.style.transform='scale('+(1+hl*.4).toFixed(4)+')';
-    wraps.forEach(function(w){var r=w.parentElement.getBoundingClientRect();
-      if(r.bottom<-50||r.top>vh+50)return;
-      var tin=e((vh-r.top)/(vh*.6)),out=e((vh*.38-r.bottom)/(vh*.38));
-      w.style.transformOrigin=out>0?'50% 100%':'50% 0';
-      w.style.transform='translateY('+((1-tin)*80-out*50).toFixed(1)+'px) scale('+(.93+.07*tin+.05*out).toFixed(4)+')';
-      w.style.opacity=((.12+.88*tin)*(1-.75*out)).toFixed(3);});}
-  addEventListener('scroll',function(){if(!busy){busy=true;requestAnimationFrame(u);}},{passive:true});
-  addEventListener('resize',u);u();
-})();
 
 /* phone bar: show after the hero, hide near the form and the final block */
 (function(){var b=document.getElementById('mbar'),h=document.querySelector('.hero'),o=document.getElementById('order'),f=document.querySelector('.final');
   function u(){var vh=innerHeight,hb=h.getBoundingClientRect().bottom,or=o.getBoundingClientRect(),fr=f.getBoundingClientRect();
     var on=hb<0&&!(or.top<vh&&or.bottom>0)&&!(fr.top<vh);b.classList.toggle('on',on);b.setAttribute('aria-hidden',!on);
-    b.querySelectorAll('a').forEach(function(a){a.tabIndex=on?0:-1;});}
+    b.querySelectorAll('a,button').forEach(function(a){a.tabIndex=on?0:-1;});}
   addEventListener('scroll',u,{passive:true});u();})();
 
 /* copy email */

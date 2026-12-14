@@ -727,6 +727,23 @@ html.dlg-lock{overflow:hidden}
 .stage{position:relative!important;top:auto;height:auto!important;overflow:visible!important;padding:80px 0 100px!important;-webkit-mask-image:none!important;mask-image:none!important}
 .duo{margin-top:0!important}
 @media (max-width:680px){.stage{padding:50px 0 80px!important}}
+/* v22: на телефоне без пустот между разделами */
+@media (max-width:680px){
+  .hero{padding-bottom:40px!important}
+  .reel{padding-top:36px!important;padding-bottom:44px!important}
+  .statement{padding-top:36px!important;padding-bottom:20px!important}
+  .stage{padding:36px 0 40px!important}
+  .fade{height:56px!important}
+  #shop{padding-top:32px!important;padding-bottom:48px!important}
+  #how{padding-top:40px!important;padding-bottom:40px!important}
+  .order{padding-top:48px!important;padding-bottom:48px!important}
+  .faq{padding-top:32px!important;padding-bottom:48px!important}
+  .final{padding-top:56px!important;padding-bottom:56px!important}
+}
+/* разделитель-«пимбочка» на стыке вопросов и финала */
+.faq{position:relative;z-index:1}
+.faq::before{content:"";position:absolute;bottom:0;left:50%;transform:translateX(-50%);width:min(1100px,86%);height:1px;background:linear-gradient(90deg,transparent,rgba(126,151,214,.35) 28%,rgba(242,196,109,.6) 50%,rgba(126,151,214,.35) 72%,transparent)}
+.faq::after{content:"";position:absolute;bottom:-4px;left:50%;width:8px;height:8px;margin-left:-4px;transform:rotate(45deg);background:#F2C46D;box-shadow:0 0 14px rgba(242,196,109,.7);z-index:2}
 </style>
 </head>
 <body>
@@ -779,7 +796,7 @@ html.dlg-lock{overflow:hidden}
 
   <section class="statement dark">
     <div class="wrap">
-      <h2 class="rv"><span class="q">Вам обещали, что ИИ всё сделает за 5 минут?</span><span class="no">Так не бывает.</span><span class="but">Но работу, на которую уходили недели, он делает <b>за часы</b>. <span class="ctl">Если им правильно управлять.</span></span></h2>
+      <h2 class="rv"><span class="q">Нейросети в деле</span><span class="no">Недели работы — за часы</span><span class="but">Если нейросетями правильно управлять <span class="ctl">Этим я и занимаюсь</span></span></h2>
     </div>
   </section>
 
@@ -791,12 +808,12 @@ html.dlg-lock{overflow:hidden}
           <div class="lines"></div><div class="mg"></div><i class="blot b1"></i><i class="blot b2"></i><i class="blot b3"></i>
           <div class="tx">
             <div class="d">12 ноября</div>
-            <div>Петров — ТО — 4 500</div>
-            <div>Иванова — колодки — 6 200</div>
-            <div>Сидоров — масло — 3 100</div>
-            <div>Ким — шиномонтаж — 2 400</div>
+            <div>Kia Rio — ТО — 4 500</div>
+            <div>Веста — колодки — 6 200</div>
+            <div>Camry — масло — 3 100</div>
+            <div>Polo — шиномонтаж — 2 400</div>
             <div id="mk1"><span class="mk"></span>Итого: 16 200</div>
-            <div id="mk2"><span class="mk"></span>Завтра: Любимов, Ким, Белов</div>
+            <div id="mk2"><span class="mk"></span>Завтра: Solaris, Octavia, X-Trail</div>
             <div id="mk3"><span class="mk"></span>Фильтров осталось 3 !!</div>
           </div>
         </div>
@@ -807,9 +824,9 @@ html.dlg-lock{overflow:hidden}
             <div class="ap-d">12 ноября, среда</div>
             <div class="ap-c" id="ac1"><div class="h">Выручка за день</div><div class="v" id="acRev">16 200 ₽</div><div class="s">5 машин, средний чек 3 240 ₽</div></div>
             <div class="ap-c" id="ac2"><div class="h">Записи на завтра <b>3</b></div>
-              <div class="ap-r"><span class="tt">10:00</span>Любимов — масло</div>
-              <div class="ap-r"><span class="tt">12:30</span>Ким — развал</div>
-              <div class="ap-r"><span class="tt">15:00</span>Белов — диагностика</div>
+              <div class="ap-r"><span class="tt">10:00</span>Solaris — масло</div>
+              <div class="ap-r"><span class="tt">12:30</span>Octavia — развал</div>
+              <div class="ap-r"><span class="tt">15:00</span>X-Trail — диагностика</div>
               <span class="ap-l">Открыть журнал записей ↗</span></div>
             <div class="ap-c" id="ac3"><div class="h">Пора заказать</div>
               <div class="ap-r">Фильтр масляный<span class="q">осталось 3</span></div>
@@ -863,10 +880,10 @@ html.dlg-lock{overflow:hidden}
               <div class="m-fx">fx <b>=СУММ(C2:C5)</b> → 312 540</div>
               <div class="m-grid">
                 <div><span>Мастер</span><span>Н/ч</span><span>К выплате</span></div>
-                <div><span>Петров А.</span><span>142</span><span>92 300</span></div>
-                <div><span>Сидоров В.</span><span>128</span><span>83 200</span></div>
-                <div><span>Кузнецов Д.</span><span>118</span><span>70 800</span></div>
-                <div><span>Морозов И.</span><span>96</span><span>66 240</span></div>
+                <div><span>Моторист</span><span>142</span><span>92 300</span></div>
+                <div><span>Слесарь</span><span>128</span><span>83 200</span></div>
+                <div><span>Диагност</span><span>118</span><span>70 800</span></div>
+                <div><span>Шиномонтажник</span><span>96</span><span>66 240</span></div>
                 <div class="sel"><span>Итого</span><span>484</span><span>312 540</span></div>
               </div>
               <div class="m-chart"><i style="height:72%"></i><i style="height:64%"></i><i style="height:58%"></i><i style="height:47%"></i><i style="height:100%"></i></div>
@@ -1085,7 +1102,7 @@ html.dlg-lock{overflow:hidden}
         <div class="mini">
         <article data-k="uchet docs mp site smm video clips photo text tr" class="prod rv wide"><div class="ico" aria-hidden="true"><svg width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M9.5 9.5a2.5 2.5 0 114 2c-.8.6-1.5 1-1.5 2"/><path d="M12 17h.01"/></svg></div><div class="info">
             <h3>Другая задача</h3>
-            <p>Не нашли свою? Опишите, и я скажу, можно ли это сделать.</p>
+            <p>Ваша задача другая? Опишите её — подскажу, как её решить.</p>
             <p class="term">Срок обсудим</p>
             <div class="buy"><b>бесплатно</b><button class="order-btn" data-svc="Другая задача">Описать</button></div>
           </div>
@@ -1115,7 +1132,7 @@ html.dlg-lock{overflow:hidden}
   <div class="fade fade-out" aria-hidden="true"></div>
   <section class="order dark" id="order">
     <div class="wrap">
-      <h2 class="sec-title rv">Опишите задачу. <span class="soft">Это конфиденциально.</span></h2>
+      <h2 class="sec-title rv">Опишите задачу <span class="soft">— это конфиденциально</span></h2>
       <div class="order-grid">
         <div class="form yaf rv" id="orderForm">
           <h3>Оставьте заявку</h3>
@@ -1135,8 +1152,8 @@ html.dlg-lock{overflow:hidden}
       <div class="privacy">
           <div class="pv rv"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#F2C46D" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6z"/><path d="M9 12l2 2 4-4"/></svg><div><b>Подпишу договор о неразглашении</b><span>До начала работы, если вам так спокойнее.</span></div></div>
           <div class="pv rv"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#7E97D6" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="8" y="8" width="12" height="12" rx="2"/><path d="M16 8V5a1 1 0 00-1-1H5a1 1 0 00-1 1v10a1 1 0 001 1h3"/></svg><div><b>Работаю с копиями</b><span>Оригиналы остаются у вас. Доступ к вашим системам не нужен, если вы не хотите.</span></div></div>
-          <div class="pv rv"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#FFE7B0" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 4-6 8-6s8 2 8 6"/><path d="M3 3l18 18"/></svg><div><b>Можно обезличить</b><span>Перед обработкой уберём фамилии, телефоны и реквизиты.</span></div></div>
-          <div class="pv rv"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#F2C46D" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h18M8 6V4h8v2M6 6l1 14h10l1-14"/></svg><div><b>Не публикую без согласия</b><span>Ваши работы не попадут в портфолио без вашего разрешения. Файлы удалю после сдачи, если попросите.</span></div></div>
+          <div class="pv rv"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#FFE7B0" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="3" width="16" height="18" rx="2"/><path d="M8 8h8"/><rect x="8" y="11.5" width="8" height="3" rx="1" fill="#FFE7B0"/><path d="M8 18h5"/></svg><div><b>Можно обезличить</b><span>Перед обработкой уберём фамилии, телефоны и реквизиты.</span></div></div>
+          <div class="pv rv"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#F2C46D" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h18M8 6V4h8v2M6 6l1 14h10l1-14"/></svg><div><b>Публикую только с вашего согласия</b><span>Ваши работы попадут в портфолио только с вашего разрешения. По вашей просьбе удалю файлы после сдачи.</span></div></div>
         </div>
     </div>
   </section>
@@ -1249,10 +1266,10 @@ html.dlg-lock{overflow:hidden}
         <div class="view" id="v2" role="tabpanel" aria-labelledby="t2" hidden>
           <table class="dt">
             <tr><th>Мастер</th><th class="n">Нормо-часы</th><th class="n">Ставка, ₽</th><th class="n">К выплате, ₽</th></tr>
-            <tr><td>Петров А.</td><td class="n">142</td><td class="n">650</td><td class="n">92 300</td></tr>
-            <tr><td>Сидоров В.</td><td class="n">128</td><td class="n">650</td><td class="n">83 200</td></tr>
-            <tr><td>Кузнецов Д.</td><td class="n">118</td><td class="n">600</td><td class="n">70 800</td></tr>
-            <tr><td>Морозов И.</td><td class="n">96</td><td class="n">690</td><td class="n">66 240</td></tr>
+            <tr><td>Моторист</td><td class="n">142</td><td class="n">650</td><td class="n">92 300</td></tr>
+            <tr><td>Слесарь</td><td class="n">128</td><td class="n">650</td><td class="n">83 200</td></tr>
+            <tr><td>Диагност</td><td class="n">118</td><td class="n">600</td><td class="n">70 800</td></tr>
+            <tr><td>Шиномонтажник</td><td class="n">96</td><td class="n">690</td><td class="n">66 240</td></tr>
             <tr class="tot"><td>Фонд оплаты за ноябрь</td><td></td><td></td><td class="n">312 540</td></tr>
           </table>
         </div>
